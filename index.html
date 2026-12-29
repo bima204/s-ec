@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Taman Kecil — Rekap 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <audio id="bg-music" loop>
+        <source src="lagu-rekap.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- START OVERLAY (LIVE 3D WORLD DI BELAKANG, MENU DI KIRI PERSIS GAMBAR) -->
+    <div id="title-screen" class="title-overlay">
+        <div class="title-left-panel">
+            <div class="title-eyebrow">UNTUK SAYANG &bull; REKAP 2025–2030</div>
+            <h1 class="title-main">Taman Kecil.</h1>
+            <p class="title-desc">
+                Hai Sayang! Ada taman kecil berisi rumah kenangan dari 2025 sampai 2030. Jalan pelan-pelan aja ya, ada sesuatu yang spesial menunggu sayang di dalam.
+            </p>
+
+            <button id="btn-start-game" class="menu-start-btn">
+                <span class="menu-play-icon">&#9654;</span>
+                <span class="menu-btn-text">
+                    <strong>Mulai</strong>
+                    <small>Buka rekap 2026 bersama Flowee</small>
+                </span>
+            </button>
+
+            <div class="menu-sub-row">
+                <button id="btn-title-settings" class="menu-sub-btn">&#9881; Pengaturan</button>
+                <button id="btn-title-music" class="menu-sub-btn">&#127925; Musik</button>
+            </div>
+
+            <div class="title-key-hints">
+                <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Panah untuk berjalan</span>
+                <span><kbd>E</kbd> / <kbd>Spasi</kbd> untuk berinteraksi</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME CONTAINER -->
+    <div id="game-wrapper">
+        <div id="three-container"></div>
+
+        <!-- TOP HUD (HIDDEN SAAT TITLE SCREEN) -->
+        <header id="hud" class="hidden">
+            <div class="hud-left-col">
+                <div class="quest-toast">
+                    <div class="quest-icon-box" id="quest-icon">&#128140;</div>
+                    <div class="quest-info">
+                        <div class="quest-label">MISI FLOWEE (2026)</div>
+                        <div id="quest-text" class="quest-text">Baca surat di kotak pos</div>
+                    </div>
+                </div>
+                <div class="inv-bar">
+                    <span class="inv-pill" id="inv-photo">&#128247; Foto: 0/5</span>
+                    <span class="inv-pill" id="inv-money">&#128176; Uang: 0</span>
+                    <span class="inv-pill" id="inv-key">&#128273; Kunci 2026: Belum</span>
+                </div>
+            </div>
+            <div class="hud-right-col">
+                <div class="hud-right">
+                    <button id="btn-scene-exit" class="hud-sq-btn hidden" title="Keluar ke Taman">Keluar</button>
+                    <button id="btn-hub" class="hud-sq-btn" title="Album & Menu [H]">Album</button>
+                    <button id="btn-music" class="hud-sq-btn" title="Musik">Musik: ON</button>
+                    <button id="btn-sfx" class="hud-sq-btn" title="Suara">SFX: ON</button>
+                </div>
+                <div class="minimap-box">
+                    <canvas id="minimap-canvas" width="136" height="114"></canvas>
+                </div>
+            </div>
+        </header>
+
+        <!-- INTERACTION PROMPT -->
+        <div id="interact-prompt" class="hidden">Tekan [SPASI] untuk memeriksa</div>
+
+        <!-- DIALOG BOX WITH PORTRAIT (PERSIS VIDEO) -->
+        <div id="dialog-box" class="hidden">
+            <div class="dialog-portrait" id="dialog-portrait"></div>
+            <div class="dialog-content">
+                <div id="dialog-speaker" class="dialog-speaker">Dia</div>
+                <p id="dialog-text" class="dialog-text">...</p>
+                <button id="dialog-close" class="win-btn small">Lanjut &rarr;</button>
+            </div>
+        </div>
+
+        <!-- MOBILE CONTROLS -->
+        <div id="mobile-controls">
+            <div class="dpad">
+                <button class="dpad-btn up" data-dir="up">&#9650;</button>
+                <button class="dpad-btn left" data-dir="left">&#9664;</button>
+                <button class="dpad-btn right" data-dir="right">&#9654;</button>
+                <button class="dpad-btn down" data-dir="down">&#9660;</button>
+            </div>
+            <button id="btn-mobile-action" class="action-btn">CEK</button>
+        </div>
+    </div>
+
+    <!-- CLUE / LOCKED / KEY MODAL -->
+    <div id="clue-modal" class="modal-backdrop hidden">
+        <div class="win-card small-card">
+            <button class="win-close" data-close="clue-modal">&times;</button>
+            <div id="clue-icon" class="clue-badge-icon">&#128140;</div>
+            <div id="clue-photo-box" class="clue-photo-box hidden">
+                <img id="clue-photo-img" src="" alt="Foto Kenangan">
+            </div>
+            <div id="clue-badge" class="win-subtitle-tag">SEPUCUK SURAT UNTUKMU</div>
+            <h2 id="clue-title" class="win-heading">Taman Kecil 2026</h2>
+            <div class="win-divider"></div>
+            <p id="clue-body" class="win-body">...</p>
+            <button id="clue-ok" class="win-btn primary full-btn">Simpan petunjuk</button>
+        </div>
+    </div>
+
+    <!-- MAIN LETTER MODAL ("AKHIRNYA KAMU SAMPAI") -->
+    <div id="letter-modal" class="modal-backdrop hidden">
+        <div class="win-card letter-card">
+            <button class="win-close" data-close="letter-modal">&times;</button>
+            <div class="win-subtitle-tag" id="letter-year-tag">REKAP 2026 &bull; DARI ABUN UNTUK SAYANG</div>
+            <h2 class="win-heading" id="letter-modal-title">Akhirnya Sayang Sampai</h2>
+            <div class="win-divider"></div>
+            <div class="letter-scroll">
+                <p id="main-letter-text" class="letter-paragraph">Hai Sayang,
+
+Selamat sudah melewati tahun 2026 sampai detik ini!
+
+Abun bangga banget sama sayang—dari hal-hal kecil yang bikin kita ketawa, sampai hari-hari berat yang akhirnya berhasil sayang lewati.
+
+Terima kasih sudah bertahan, bertumbuh, dan tetap jadi Flowee yang hangat di tahun 2026. Semoga rumah-rumah tahun berikutnya (2027–2030) nanti kita isi bareng-bareng lagi ya.
+
+Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
+            </div>
+            <div class="letter-actions-row">
+                <button id="btn-to-wish" class="win-btn primary">Kue Ultah &#127874;</button>
+                <button id="btn-to-video" class="win-btn small">Tonton Video &#127909;</button>
+                <a id="btn-open-2025-web" href="../luve/index.html" target="_blank" class="win-btn small hidden" style="text-decoration:none;display:inline-block;">Buka Website 2025 &#127760;</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIDEO REKAP MODAL (UNTUK RUMAH 2025 & 2026) -->
+    <div id="video-modal" class="modal-backdrop hidden">
+        <div class="win-card video-card">
+            <button class="win-close" data-close="video-modal">&times;</button>
+            <div class="win-subtitle-tag" id="video-year-tag">VIDEO REKAP 2026</div>
+            <h2 class="win-heading" id="video-modal-title">Kenangan Tahun 2026</h2>
+            <div class="video-frame-box">
+                <video id="recap-video" controls playsinline>
+                    <source id="recap-video-src" src="video/rekap-2026.mp4" type="video/mp4">
+                </video>
+                <div id="video-fallback" class="img-fallback hidden">
+                    <p id="video-fallback-name">video/rekap-2026.mp4</p>
+                    <small>Taruh file video rekapnya di folder <code>video/</code> sesuai nama file ini ya!</small>
+                </div>
+            </div>
+            <button id="btn-video-done" class="win-btn primary full-btn">Tutup &amp; Buka Album</button>
+        </div>
+    </div>
+
+    <!-- WISH MODAL ("PEJAMKAN MATA, BUAT SEBUAH HARAPAN") -->
+    <div id="wish-modal" class="modal-backdrop hidden">
+        <div class="win-card wish-card dark-star-card">
+            <button class="win-close" data-close="wish-modal">&times;</button>
+            <div class="win-subtitle-tag light">SATU HAL KECIL LAGI</div>
+            <h2 class="win-heading light">Pejamkan mata.<br>Buat sebuah harapan.</h2>
+            <div class="pixel-cake">
+                <div class="candle-flame" id="candle-flame"></div>
+                <div class="candle-body"></div>
+                <div class="cake-top"></div>
+                <div class="cake-base"></div>
+            </div>
+            <input type="text" id="wish-input" class="wish-input" placeholder="Tulis harapan sayang untuk tahun depan...">
+            <button id="btn-make-wish" class="win-btn primary full-btn">Pejamkan lilinnya &rarr;</button>
+        </div>
+    </div>
+
+    <!-- HUB MENU MODAL (PERSIS "HALO, KAMU" DENGAN SKY BANNER + 4 KOTAK MENU) -->
+    <div id="hub-modal" class="modal-backdrop hidden">
+        <div class="win-card hub-card">
+            <button class="win-close" data-close="hub-modal">&times;</button>
+
+            <!-- SKY & HILLS BANNER -->
+            <div id="hub-banner" class="hub-banner">
+                <div class="banner-clouds"></div>
+                <div class="banner-content">
+                    <div class="win-subtitle-tag">REKAP 2026 &bull; UNTUK SAYANG</div>
+                    <h2 class="banner-title">Halo, Sayang.</h2>
+                    <p class="banner-sub">Beberapa cerita, satu lagu, dan kenangan kecil 2026. Pilih sesuatu di bawah untuk membukanya.</p>
+                </div>
+                <div class="banner-hills"></div>
+                <div class="banner-house"></div>
+            </div>
+
+            <!-- 4 MENU TILES -->
+            <div class="hub-menu-grid">
+                <button class="hub-tile active" data-tab="surat">
+                    <span class="tile-icon">&#9993;</span>
+                    <span class="tile-name">Surat</span>
+                </button>
+                <button class="hub-tile" data-tab="album">
+                    <span class="tile-icon">&#128247;</span>
+                    <span class="tile-name">Album</span>
+                </button>
+                <button class="hub-tile" data-tab="musik">
+                    <span class="tile-icon">&#127925;</span>
+                    <span class="tile-name">Musik</span>
+                </button>
+                <button class="hub-tile" data-tab="catatan">
+                    <span class="tile-icon">&#128221;</span>
+                    <span class="tile-name">Catatan</span>
+                </button>
+            </div>
+
+            <!-- TAB: SURAT -->
+            <div id="tab-surat" class="hub-pane">
+                <div class="letter-scroll">
+                    <p class="letter-paragraph" id="hub-letter-copy"></p>
+                </div>
+            </div>
+
+            <!-- TAB: ALBUM -->
+            <div id="tab-album" class="hub-pane hidden">
+                <div class="album-viewer">
+                    <div class="album-main-frame">
+                        <img id="album-main-img" src="galeri/foto1.jpg" alt="Foto Kenangan">
+                        <div id="album-fallback" class="img-fallback hidden">
+                            <p id="album-fallback-name">galeri/foto1.jpg</p>
+                            <small>Taruh foto sayang di folder galeri ya!</small>
+                        </div>
+                    </div>
+                    <h3 id="album-main-title" class="album-main-title">Awal Tahun 2026</h3>
+                    <p id="album-main-caption" class="album-main-caption">...</p>
+                </div>
+                <div id="album-thumbs" class="album-thumbs"></div>
+            </div>
+
+            <!-- TAB: MUSIK -->
+            <div id="tab-musik" class="hub-pane hidden">
+                <div class="cassette-box">
+                    <div class="cassette-label">REKAP 2026 MIXTAPE</div>
+                    <div class="cassette-reels">
+                        <div class="reel" id="reel-left"></div>
+                        <div class="cassette-window"></div>
+                        <div class="reel" id="reel-right"></div>
+                    </div>
+                    <p class="cassette-title">lagu-rekap.mp3</p>
+                </div>
+                <div class="music-controls">
+                    <button id="btn-music-toggle" class="win-btn primary">Putar / Jeda</button>
+                </div>
+                <p class="music-hint">Taruh file <code>lagu-rekap.mp3</code> di folder <code>rekap-2026</code> untuk memutar lagu favoritmu.</p>
+            </div>
+
+            <!-- TAB: CATATAN -->
+            <div id="tab-catatan" class="hub-pane hidden">
+                <div class="notes-grid">
+                    <div class="sticky-note cream">
+                        <h4>01 &bull; Untuk sayang</h4>
+                        <p>Semoga tahun depan penuh hari baik, tawa yang ringan, dan hal-hal kecil yang bikin hati hangat.</p>
+                    </div>
+                    <div class="sticky-note sage">
+                        <h4>02 &bull; Tentang 2026</h4>
+                        <p>Terima kasih sudah bertahan sejauh ini. Nggak semua hari mudah, tapi sayang berhasil melewatinya.</p>
+                    </div>
+                    <div class="sticky-note warm">
+                        <h4>03 &bull; Harapan sayang</h4>
+                        <p id="saved-wish-note">Lebih banyak momen seru, kesehatan, dan kebahagiaan di tahun berikutnya!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ARCADE TETRIS MODAL -->
+    <div id="arcade-modal" class="modal-backdrop hidden">
+        <div class="win-card arcade-card">
+            <button class="win-close" data-close="arcade-modal">&times;</button>
+            <div class="win-subtitle-tag">ARCADE PLAY</div>
+            <div class="tetris-layout">
+                <canvas id="tetris-canvas" width="200" height="360"></canvas>
+                <div class="tetris-side">
+                    <div class="score-box">
+                        <span>SKOR</span>
+                        <strong id="tetris-score">0</strong>
+                    </div>
+                    <p class="tetris-help">Panah Kiri/Kanan: Geser<br>Panah Atas: Putar<br>Panah Bawah: Turun</p>
+                    <div class="tetris-mobile-btns">
+                        <button class="t-btn" data-t="left">&#9664;</button>
+                        <button class="t-btn" data-t="rotate">&#8635;</button>
+                        <button class="t-btn" data-t="right">&#9654;</button>
+                        <button class="t-btn" data-t="down">&#9660;</button>
+                    </div>
+                    <button id="btn-tetris-restart" class="win-btn small">Ulang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PHOTO BOOTH MODAL (SELFIE KAMERA ASLI + FALLBACK) -->
+    <div id="photobooth-modal" class="modal-backdrop hidden">
+        <div class="win-card booth-card">
+            <button class="win-close" data-close="photobooth-modal">&times;</button>
+            <div class="win-subtitle-tag">PHOTO BOOTH SELFIE</div>
+            <h2 class="win-heading">Tiga jepret, satu kenangan.</h2>
+            <div class="booth-layout">
+                <div class="booth-controls">
+                    <div class="booth-cam-box">
+                        <video id="booth-video" autoplay playsinline muted></video>
+                        <div id="booth-cam-status" class="booth-cam-status">Menyalakan kamera...</div>
+                    </div>
+                    <label class="booth-label">Pilih Template Bingkai:</label>
+                    <div class="booth-colors">
+                        <button class="color-dot active" data-frame="#fdf6e3" style="background:#fdf6e3"></button>
+                        <button class="color-dot" data-frame="#ff8fab" style="background:#ff8fab"></button>
+                        <button class="color-dot" data-frame="#2d4a3e" style="background:#2d4a3e"></button>
+                        <button class="color-dot" data-frame="#33261d" style="background:#33261d"></button>
+                    </div>
+                    <label class="booth-label">Stiker / Gaya:</label>
+                    <div class="booth-poses">
+                        <button class="pose-btn active" data-pose="happy">Polos</button>
+                        <button class="pose-btn" data-pose="love">Stiker ❤</button>
+                        <button class="pose-btn" data-pose="sparkle">Sparkle ✨</button>
+                    </div>
+                    <div class="booth-actions">
+                        <button id="btn-snap" class="win-btn primary">Jepret Selfie! (<span id="snap-count">0</span>/3)</button>
+                        <button id="btn-booth-reset" class="win-btn small">Ulangi</button>
+                        <button id="btn-booth-save" class="win-btn primary hidden">Simpan / Cetak Strip</button>
+                    </div>
+                </div>
+                <canvas id="photostrip-canvas" width="180" height="440"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

@@ -464,6 +464,34 @@ body {
     white-space: nowrap;
 }
 
+.abun-bubble {
+    position: fixed;
+    top: 96px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90vw, 480px);
+    background: #fdf6e3;
+    border: 3px solid #4a3525;
+    box-shadow: 0 8px 0 rgba(74, 53, 37, 0.3);
+    padding: 10px 14px;
+    z-index: 28;
+    text-align: center;
+}
+
+.abun-bubble-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.5rem;
+    color: #b85d43;
+    margin-bottom: 5px;
+}
+
+.abun-bubble-text {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #3a2a1e;
+    font-weight: 600;
+}
+
 #dialog-box {
     position: fixed;
     bottom: 20px;

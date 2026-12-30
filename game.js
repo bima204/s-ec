@@ -921,7 +921,47 @@ if (hasSavedProgress) {
 window.addEventListener('beforeunload', saveGameState);
 const abunVoiceAudio = new Audio();
 abunVoiceAudio.loop = false;
+const houseBgmAudio = new Audio('audio/bimbang.mp3');
+houseBgmAudio.loop = true;
+houseBgmAudio.volume = 0.24;
 let abunVoicePlayedThisVisit = false;
+
+const ABUN_SUBTITLES = {
+    2025: [
+        { t: 0, text: "Halo sayang, ini adalah 2025." },
+        { t: 4, text: "Selamat datang di rumah kita di 2025 ya." },
+        { t: 7, text: "Sayang bisa melihat kenangan-kenangannya di sini." },
+        { t: 10, text: "Aku berharap di 2026 sayang sehat, sayang hebat," },
+        { t: 15, text: "sayang selalu menjadi diri sayang sendiri bersama aku dan selamanya, sayang." },
+        { t: 20, text: "Aku sayang banget sama sayang. Aku akan terus berubah menjadi lebih baik untuk sayang." }
+    ],
+    2026: [
+        { t: 0, text: "Halo sayang, ini 2026 dan ini di penghujung tahun." },
+        { t: 5, text: "Aku berterima kasih sama sayang selama ini sudah bersama, dan aku minta maaf ya." },
+        { t: 11, text: "Resolusi di tahun 2027 semuanya lebih tertata, lebih rapi, dan lebih baik." },
+        { t: 16, text: "Sayangku, terima kasih ya di 2026 dengan hiruk-pikuknya." },
+        { t: 21, text: "Tapi di 2026 pasti banyak sekali yang perlu dievaluasi. Pasti akan lebih baik di 2027." },
+        { t: 28, text: "Terima kasih sudah bersama. I love you sayang. Sampai bertemu di 2027 akhir." }
+    ]
+};
+
+function updateAbunBubble() {
+    const bubble = document.getElementById('abun-bubble');
+    const txt = document.getElementById('abun-bubble-text');
+    if (!bubble || !txt) return;
+    if (abunVoiceAudio.paused || abunVoiceAudio.ended || currentScene !== 'interior') {
+        bubble.classList.add('hidden');
+        return;
+    }
+    const cues = ABUN_SUBTITLES[activeHouseYear] || ABUN_SUBTITLES[2026];
+    const ct = abunVoiceAudio.currentTime;
+    let activeLine = cues[0].text;
+    for (const c of cues) {
+        if (ct >= c.t) activeLine = c.text;
+    }
+    txt.textContent = activeLine;
+    bubble.classList.remove('hidden');
+}
 
 function updateAbunVoiceBtn() {
     const btn = document.getElementById('btn-play-abun-voice');
@@ -930,9 +970,10 @@ function updateAbunVoiceBtn() {
     btn.innerHTML = isPlaying ? '&#128263; Matikan Suara Abun' : '&#128266; Putar Suara Abun';
 }
 
-abunVoiceAudio.addEventListener('ended', updateAbunVoiceBtn);
-abunVoiceAudio.addEventListener('pause', updateAbunVoiceBtn);
-abunVoiceAudio.addEventListener('play', updateAbunVoiceBtn);
+abunVoiceAudio.addEventListener('timeupdate', updateAbunBubble);
+abunVoiceAudio.addEventListener('ended', () => { updateAbunVoiceBtn(); updateAbunBubble(); });
+abunVoiceAudio.addEventListener('pause', () => { updateAbunVoiceBtn(); updateAbunBubble(); });
+abunVoiceAudio.addEventListener('play', () => { updateAbunVoiceBtn(); updateAbunBubble(); });
 
 function playAbunVoice(year) {
     const src = year === 2025 ? 'audio/2025.mp3' : 'audio/2026.mp3';
@@ -947,7 +988,10 @@ function playAbunVoice(year) {
     abunVoiceAudio.currentTime = 0;
     abunVoiceAudio.volume = 1.0;
     abunVoicePlayedThisVisit = true;
-    abunVoiceAudio.play().then(updateAbunVoiceBtn).catch((err) => {
+    abunVoiceAudio.play().then(() => {
+        updateAbunVoiceBtn();
+        updateAbunBubble();
+    }).catch((err) => {
         console.log('Gagal memutar suara Abun:', err);
         updateAbunVoiceBtn();
     });
@@ -959,6 +1003,22 @@ function stopAbunVoice() {
         abunVoiceAudio.currentTime = 0;
     }
     updateAbunVoiceBtn();
+    updateAbunBubble();
+}
+
+function startHouseBgm() {
+    stopCozyBGM();
+    if (bgMusic && !bgMusic.paused) bgMusic.pause();
+    houseBgmAudio.currentTime = 0;
+    houseBgmAudio.volume = 0.24;
+    houseBgmAudio.play().catch(() => {});
+}
+
+function stopHouseBgm() {
+    if (!houseBgmAudio.paused) {
+        houseBgmAudio.pause();
+        houseBgmAudio.currentTime = 0;
+    }
 }
 
 function updateQuestUI() {
@@ -1080,12 +1140,14 @@ function enterHouse(year) {
     btnSceneExit.classList.remove('hidden');
     updateQuestUI();
     abunVoicePlayedThisVisit = false;
+    startHouseBgm();
     playAbunVoice(year);
 }
 
 function exitHouse() {
     sfxStep();
     stopAbunVoice();
+    stopHouseBgm();
     const h = YEAR_HOUSES.find(y => y.year === activeHouseYear) || YEAR_HOUSES[1];
     currentScene = 'exterior';
     interiorGroup.visible = false;
@@ -1107,6 +1169,7 @@ function openVideoModal(year) {
 
     // Pause BGM & suara Abun saat video diputar agar suaranya tidak tabrakan
     stopAbunVoice();
+    stopHouseBgm();
     stopCozyBGM();
     if (bgMusic && !bgMusic.paused) bgMusic.pause();
     updateAudioButtons();

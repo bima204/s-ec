@@ -840,6 +840,85 @@ const questTextEl = document.getElementById('quest-text');
 const interactPrompt = document.getElementById('interact-prompt');
 const btnSceneExit = document.getElementById('btn-scene-exit');
 const bgMusic = document.getElementById('bg-music');
+const SAVE_KEY = 'rekap2026_save_v1';
+
+function saveGameState() {
+    if (!gameStarted) return;
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+            questPhase,
+            pickedFruit,
+            hasMoney,
+            photoboothDone,
+            hasKey2026,
+            collectedPhotoIds: Array.from(collectedPhotoIds),
+            currentScene,
+            activeHouseYear,
+            px: playerSprite.position.x,
+            pz: playerSprite.position.z,
+            playerDir
+        }));
+    } catch (_) {}
+}
+
+function loadGameState() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        questPhase = Number.isInteger(s.questPhase) ? s.questPhase : 0;
+        pickedFruit = Boolean(s.pickedFruit);
+        hasMoney = Boolean(s.hasMoney);
+        photoboothDone = Boolean(s.photoboothDone);
+        hasKey2026 = Boolean(s.hasKey2026);
+        collectedPhotoIds.clear();
+        if (Array.isArray(s.collectedPhotoIds)) {
+            s.collectedPhotoIds.forEach(id => collectedPhotoIds.add(id));
+        }
+        activeHouseYear = s.activeHouseYear || 2026;
+        currentScene = s.currentScene === 'interior' ? 'interior' : 'exterior';
+        if (typeof s.px === 'number' && typeof s.pz === 'number') {
+            playerSprite.position.set(s.px, 0.95, s.pz);
+        }
+        if (s.playerDir && floweeTex[s.playerDir]) {
+            playerDir = s.playerDir;
+            playerMat.map = floweeTex[playerDir][0];
+        }
+
+        // Sync scene & orbs visibility
+        if (currentScene === 'interior') {
+            exteriorGroup.visible = false;
+            interiorGroup.visible = true;
+            scene.background = new THREE.Color('#2b2019');
+            scene.fog = new THREE.Fog('#2b2019', 16, 30);
+            btnSceneExit.classList.remove('hidden');
+        } else {
+            interiorGroup.visible = false;
+            exteriorGroup.visible = true;
+            scene.background = new THREE.Color('#cbe3be');
+            scene.fog = new THREE.Fog('#cbe3be', 28, 66);
+            btnSceneExit.classList.add('hidden');
+        }
+
+        photoOrbSprites.forEach(o => {
+            o.sprite.visible = questPhase >= 4 && !collectedPhotoIds.has(o.id);
+        });
+        updateQuestUI();
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
+const hasSavedProgress = loadGameState();
+if (hasSavedProgress) {
+    const startTitle = document.querySelector('#btn-start-game strong');
+    const startSub = document.querySelector('#btn-start-game small');
+    if (startTitle) startTitle.textContent = 'Lanjutkan';
+    if (startSub) startSub.textContent = 'Lanjutkan progres terakhir sayang';
+}
+
+window.addEventListener('beforeunload', saveGameState);
 const abunVoiceAudio = new Audio();
 abunVoiceAudio.loop = false;
 let abunVoicePlayedThisVisit = false;
@@ -911,6 +990,7 @@ function updateQuestUI() {
 
     document.getElementById('inv-key').textContent = hasKey2026 ? '🔑 Kunci 2026: Ada' : '🔑 Kunci 2026: Belum';
     document.getElementById('inv-key').classList.toggle('done', hasKey2026);
+    saveGameState();
 }
 
 function getActiveInteractable() {
@@ -1015,6 +1095,7 @@ function exitHouse() {
     playerSprite.position.set(h.doorX, 0.95, h.doorZ + 0.9);
     btnSceneExit.classList.add('hidden');
     updateQuestUI();
+    saveGameState();
 }
 
 function openVideoModal(year) {

@@ -2119,17 +2119,52 @@ document.getElementById('btn-record-vn').addEventListener('click', async (e) => 
         return;
     }
     try {
-        vnStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // Pause semua audio lain agar echo cancellation tidak memotong suara VN
+        stopAbunVoice();
+        stopHouseBgm();
+        stopCozyBGM();
+
+        vnStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: false,
+                noiseSuppression: true,
+                autoGainControl: true
+            }
+        });
+
+        const mimeOptions = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        const chosenMime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported)
+            ? mimeOptions.find(m => MediaRecorder.isTypeSupported(m))
+            : '';
+
         vnChunks = [];
-        vnRecorder = new MediaRecorder(vnStream);
+        vnRecorder = chosenMime
+            ? new MediaRecorder(vnStream, { mimeType: chosenMime, audioBitsPerSecond: 128000 })
+            : new MediaRecorder(vnStream);
+
         vnRecorder.ondataavailable = (ev) => {
-            if (ev.data.size > 0) vnChunks.push(ev.data);
+            if (ev.data && ev.data.size > 0) vnChunks.push(ev.data);
         };
+
+        const actualType = vnRecorder.mimeType || chosenMime || 'audio/webm';
+        const ext = actualType.includes('mp4') ? 'm4a' : (actualType.includes('ogg') ? 'ogg' : 'webm');
+
+        let recSeconds = 0;
+        const recTimer = setInterval(() => {
+            recSeconds++;
+            btn.innerHTML = `&#9209; Stop VN (${recSeconds}d)`;
+        }, 1000);
+
         vnRecorder.onstop = () => {
-            const blob = new Blob(vnChunks, { type: 'audio/webm' });
+            clearInterval(recTimer);
+            const blob = new Blob(vnChunks, { type: actualType });
             const url = URL.createObjectURL(blob);
-            document.getElementById('vn-playback').src = url;
-            document.getElementById('vn-download').href = url;
+            const playback = document.getElementById('vn-playback');
+            playback.src = url;
+            playback.load();
+            const dl = document.getElementById('vn-download');
+            dl.href = url;
+            dl.download = `vn-harapan-flowee.${ext}`;
             document.getElementById('vn-player-wrap').classList.remove('hidden');
 
             // Simpan ke dataset (localStorage + server lokal /api/save-vn jika aktif)
@@ -2163,9 +2198,10 @@ document.getElementById('btn-record-vn').addEventListener('click', async (e) => 
                 vnStream = null;
             }
         };
-        vnRecorder.start();
+
+        vnRecorder.start(250);
         btn.classList.add('recording');
-        btn.innerHTML = '&#9209; Stop VN';
+        btn.innerHTML = '&#9209; Stop VN (0d)';
     } catch (_) {
         alert('Izin mikrofon belum aktif. Pastikan buka lewat HTTPS / localhost.');
     }

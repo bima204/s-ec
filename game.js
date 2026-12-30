@@ -949,6 +949,21 @@ const ABUN_SUBTITLES = {
     ]
 };
 
+const abunHeadVec = new THREE.Vector3(1.8, 2.05, -0.6);
+
+function positionAbunBubble() {
+    const bubble = document.getElementById('abun-bubble');
+    if (!bubble || bubble.classList.contains('hidden') || currentScene !== 'interior') return;
+    abunHeadVec.set(1.8, 2.05, -0.6).project(camera);
+    const sx = (abunHeadVec.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-abunHeadVec.y * 0.5 + 0.5) * window.innerHeight;
+    const halfW = (bubble.offsetWidth || 260) / 2;
+    const clampedX = Math.max(halfW + 10, Math.min(window.innerWidth - halfW - 10, sx));
+    const clampedY = Math.max(105, Math.min(window.innerHeight - 60, sy));
+    bubble.style.left = `${Math.round(clampedX)}px`;
+    bubble.style.top = `${Math.round(clampedY)}px`;
+}
+
 function updateAbunBubble() {
     const bubble = document.getElementById('abun-bubble');
     const txt = document.getElementById('abun-bubble-text');
@@ -965,6 +980,7 @@ function updateAbunBubble() {
     }
     txt.textContent = activeLine;
     bubble.classList.remove('hidden');
+    positionAbunBubble();
 }
 
 function updateAbunVoiceBtn() {
@@ -1609,6 +1625,8 @@ function animate() {
     } else {
         camera.lookAt(0.4, 1.4, -4.2);
     }
+
+    if (currentScene === 'interior') positionAbunBubble();
 
     renderer.render(scene, camera);
 }

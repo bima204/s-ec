@@ -4,24 +4,26 @@
 
 // 1. DATA 5 FOTO MISI UTAMA DI TAMAN
 const PHOTO_QUEST_ITEMS = [
-    { id: 1, img: "galeri/web/foto22.jpg", title: "20 Jun 2026 • Couple Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg, manis bangettt bikin meleleh eheee lopp.", x: -5.5, z: 4.5 },
-    { id: 2, img: "galeri/web/foto26.jpg", title: "30 Jun 2026 • Hutan Pinus", caption: "duduk cantikk di jalur hutan pinus kena cahaya matahari, anggun banget sih sayang pakai rok putih gini, bak bidadari nyasar di hutan mweheh.", x: 14.5, z: 6.5 },
-    { id: 3, img: "galeri/web/foto30.jpg", title: "30 Jun 2026 • Telaga Hijau", caption: "wkwkwkw ketawa paling lepas di tepi telaga hijau! liat mata kita sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang.", x: -14.0, z: 4.0 },
-    { id: 4, img: "galeri/web/foto7.jpg", title: "03 Sep 2026 • Bougenville", caption: "tuhh liat bunga bougenville di belakang aja minder liat cancinya sayang, pose manis gini bikin aku makin jatuh cinta lhoooo.", x: 9.0, z: -3.5 },
-    { id: 5, img: "galeri/web/foto12.jpg", title: "30 Okt 2026 • Taman Bunga", caption: "kerudung pinky ditambah bunga kecil di telinga, idiii lucunaaaa cewe ciapaciiii ini gemes banget asli dah huhuu.", x: 2.2, z: 11.0 }
+    { id: 1, img: "galeri/foto30.jpg", title: "20 Jun 2026 • Couple Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg, manis bangettt bikin meleleh eheee lopp.", x: -5.5, z: 4.5 },
+    { id: 2, img: "galeri/foto31.jpg", title: "30 Jun 2026 • Hutan Pinus", caption: "duduk cantikk di jalur hutan pinus kena cahaya matahari, anggun banget sih sayang pakai rok putih gini, bak bidadari nyasar di hutan mweheh.", x: 14.5, z: 6.5 },
+    { id: 3, img: "galeri/foto32.jpg", title: "30 Jun 2026 • Telaga Hijau", caption: "wkwkwkw ketawa paling lepas di tepi telaga hijau! liat mata kita sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang.", x: -14.0, z: 4.0 },
+    { id: 4, img: "galeri/foto6.jpg", title: "03 Sep 2026 • Bougenville", caption: "tuhh liat bunga bougenville di belakang aja minder liat cancinya sayang, pose manis gini bikin aku makin jatuh cinta lhoooo.", x: 9.0, z: -3.5 },
+    { id: 5, img: "galeri/foto28.jpg", title: "30 Okt 2026 • Taman Bunga", caption: "kerudung pinky ditambah bunga kecil di telinga, idiii lucunaaaa cewe ciapaciiii ini gemes banget asli dah huhuu.", x: 2.2, z: 11.0 }
 ];
 
-// 8 FOTO PILIHAN REKAP 2026 (1 FOTO TERBAIK PER TEMPAT/MOMEN)
-const ALBUM_2026_FULL = [
-    { id: 1, img: "galeri/web/foto22.jpg", title: "20 Jun • Kemeja Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg, manis bangettt bikin meleleh eheee lopp." },
-    { id: 2, img: "galeri/web/foto26.jpg", title: "30 Jun • Jalur Hutan", caption: "duduk cantikk di jalur hutan pinus kena cahaya matahari, anggun banget sih sayang pakai rok putih gini, bak bidadari nyasar di hutan mweheh." },
-    { id: 3, img: "galeri/web/foto30.jpg", title: "30 Jun • Tepi Telaga", caption: "wkwkwkw ketawa paling lepas di tepi telaga hijau! liat mata kita sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang." },
-    { id: 4, img: "galeri/web/foto1.jpg", title: "03 Sep • Sarapan Pagi", caption: "jam 06.30 pagi udah semangat sarapan nasgor sebelum berangkat, muka gemes bangettt sih ini siap-siap mau jalan-jalan ehe." },
-    { id: 5, img: "galeri/web/foto5.jpg", title: "03 Sep • Jalan Pagi", caption: "jalan pagi dengan udara sejuk dan langit cerah, tapi tetep sih yang paling bikin adem di hati ya ngeliatin sayang wkwk." },
-    { id: 6, img: "galeri/web/foto7.jpg", title: "03 Sep • Bougenville", caption: "tuhh liat bunga bougenville di belakang aja minder liat cancinya sayang, pose manis gini bikin aku makin jatuh cinta lhoooo." },
-    { id: 7, img: "galeri/web/foto12.jpg", title: "30 Okt • Taman Bunga", caption: "kerudung pinky ditambah bunga kecil di telinga, idiii lucunaaaa cewe ciapaciiii ini gemes banget asli dah huhuu." },
-    { id: 8, img: "galeri/web/foto18.jpg", title: "PPL-KKN • Semangat!", caption: "cieee yang udah pake ID card PPL-KKN, keren bangettt calon ibu guru hebat! capeknya kalah sama semangatnya sayang, bangga banget akuuu." }
-];
+// SEMUA 32 FOTO REKAP 2026 (galeri/foto1.jpg - foto32.jpg)
+const ALBUM_2026_FULL = Array.from({ length: 32 }, (_, i) => ({
+    id: i + 1,
+    img: `galeri/foto${i + 1}.jpg`,
+    title: `Kenangan #${i + 1} (2026)`,
+    caption: `momen manis sayang di foto #${i + 1} tahun 2026 eheee lopp.`
+}));
+ALBUM_2026_FULL[29] = { id: 30, img: "galeri/foto30.jpg", title: "20 Jun • Kemeja Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg, manis bangettt bikin meleleh eheee lopp." };
+ALBUM_2026_FULL[30] = { id: 31, img: "galeri/foto31.jpg", title: "30 Jun • Jalur Hutan", caption: "duduk cantikk di jalur hutan pinus kena cahaya matahari, anggun banget sih sayang pakai rok putih gini, bak bidadari nyasar di hutan mweheh." };
+ALBUM_2026_FULL[31] = { id: 32, img: "galeri/foto32.jpg", title: "30 Jun • Tepi Telaga", caption: "wkwkwkw ketawa paling lepas di tepi telaga hijau! liat mata kita sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang." };
+ALBUM_2026_FULL[5] = { id: 6, img: "galeri/foto6.jpg", title: "03 Sep • Bougenville", caption: "tuhh liat bunga bougenville di belakang aja minder liat cancinya sayang, pose manis gini bikin aku makin jatuh cinta lhoooo." };
+ALBUM_2026_FULL[27] = { id: 28, img: "galeri/foto28.jpg", title: "30 Okt • Taman Bunga", caption: "kerudung pinky ditambah bunga kecil di telinga, idiii lucunaaaa cewe ciapaciiii ini gemes banget asli dah huhuu." };
+ALBUM_2026_FULL[28] = { id: 29, img: "galeri/foto29.jpg", title: "PPL-KKN • Semangat!", caption: "cieee yang udah pake ID card PPL-KKN, keren bangettt calon ibu guru hebat! capeknya kalah sama semangatnya sayang, bangga banget akuuu." };
 
 const ALBUM_2025_PHOTOS = [
     { id: 1, img: "https://flowee2025.vercel.app/galeri/foto1.jpg", title: "2025 • Awal Kita", caption: "Kenangan manis di awal cerita kita tahun 2025." },

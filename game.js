@@ -58,24 +58,24 @@ try {
 } catch (_) {}
 
 const LETTER_CONTENT = {
-    2025: `Hai Sayang,
+    2025: `Hai, Sayang.
 
-Ini adalah rumah kenangan tahun 2025 kita, tempat di mana banyak sekali hal pertama dimulai. Dari langkah-langkah kecil yang awalnya masih malu-malu, sampai tawa yang pelan-pelan jadi bagian paling hangat di setiap hari.
+Di sinilah semua kenangan tahun 2025 kita tersimpan rapi. Tahun di mana dua langkah kecil mulai belajar berjalan beriringan, mengeja arti kata rumah di setiap tawa dan lelah yang kita bagi bersama.
 
-Terima kasih sudah pernah hadir dan menemani tahun 2025 dengan begitu sabar. Banyak tempat baru yang kita datangi, banyak cerita sederhana di pinggir jalan, dan banyak pelajaran berharga yang bikin kita semakin kuat sampai hari ini.
+Terima kasih telah hadir dan menemani tahun 2025 dengan begitu sabar. Banyak tempat baru yang kita tapaki, banyak cerita sederhana di tepi jalan, dan banyak pelajaran berharga yang menjadikan kita semakin kuat hingga hari ini.
 
-Selamat ulang tahun ya, Sayang. Yuk tiup lilinnya, tonton video rekap 2025, atau buka lagi website kenangan 2025 kita!`,
-    2026: `Hai Sayang,
+Selamat bertumbuh, Sayang. Mari putar kembali video kenangan 2025 atau kunjungi lagi rumah pertama kita di website 2025.`,
+    2026: `Hai, Sayang. Hai, Flowee.
 
-Selamat sudah melewati tahun 2026 sampai detik ini. Nggak kerasa ya, begitu banyak halaman yang sudah kita tulis bareng sepanjang tahun ini, dari pagi-pagi yang dimulai dengan sarapan sederhana, perjalanan jauh menembus kabut dan hutan pinus, sampai hari-hari sibuk PPL-KKN yang tetap sayang jalani dengan senyum paling manis.
+Tepat di penghujung tahun 2026 ini, sang penulis kembali menundukkan rasa syukur atas hadirnya sang bidadari yang telah melewati begitu banyak musim bersamanya. Dari pagi yang dimulai dengan langkah sederhana, perjalanan jauh menembus kabut dan rimbunnya pepohonan, hingga hari-hari sibuk yang tetap sayang jalani dengan senyum paling teduh.
 
-Abun bangga banget sama sayang. Mungkin nggak semua hari di tahun 2026 terasa mudah. Ada lelah yang kadang nggak sempat diceritakan, ada tangis kecil yang diam-diam sayang simpan sendiri, dan ada banyak hal yang menuntut sayang untuk terus kuat. Tapi lihat sekarang, sayang berhasil melewati semuanya dengan luar biasa.
+Begitu banyak badai kecil yang sempat menerpa, begitu banyak lelah yang diam-diam sayang simpan di balik tawa yang terlihat ceria. Namun begitulah sayang, sang bidadari yang tak pernah lelah berjuang, bukan hanya untuk dirinya sendiri, melainkan untuk kita.
 
-Terima kasih sudah tetap bertahan, bertumbuh, dan menjadi Flowee yang selalu membawa hangat ke mana pun sayang melangkah. Di mata Abun, setiap tawa lepas sayang di tepi telaga, setiap pose gemas di depan bunga-bunga, sampai wajah lelah sepulang aktivitas adalah hal-hal paling berharga yang nggak akan pernah terganti.
+Terima kasih telah bertahan, bertumbuh, dan tetap menjadi satu-satunya yang terbaik bagi sang penulis. Maafkan jika dalam proses mencintai sayang di tahun 2026 ini, masih ada luka atau kecewa yang sempat tertoreh. Satu hal yang pasti, selama kita masih ada, terima dan kasih akan selalu menjadi kalimat yang bergema di setiap langkah.
 
-Selamat ulang tahun untuk 6 Desember kemarin dan selamat merayakan akhir tahun 2026, Sayang. Semoga di rumah-rumah tahun berikutnya, dari 2027, 2028, 2029, hingga 2030 nanti, kita masih terus berjalan beriringan, menua dengan penuh syukur, dan mengisi setiap ruangan dengan lebih banyak tawa.
+Selamat ulang tahun untuk 6 Desember kemarin dan selamat menutup tahun 2026, Sayang. Untuk itu, aku, Nowo Abimanyu, berjanji akan terus membersamai sang bidadari, menjaga harapan kita agar tetap menyala dari rumah ke rumah, dari tahun 2027 hingga selamanya.
 
-Peluk hangat dari Abun. Sekarang, tiup lilin kue ultahnya dulu ya, lalu tonton video rekap 2026 kita!`
+Love you, Sayang. Sekarang, silakan tiup lilin harapannya dan saksikan video rekap 2026 kita.`
 };
 
 // =========================================================

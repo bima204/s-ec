@@ -2506,7 +2506,10 @@ function startFireworksCutscene() {
     cv.width = W;
     cv.height = H;
 
+    overlay.style.opacity = '0';
     overlay.classList.remove('hidden');
+    void overlay.offsetWidth;
+    overlay.style.opacity = '1';
     startHouseBgm();
 
     const creditsScroll = document.getElementById('credits-scroll');
@@ -2742,10 +2745,15 @@ document.getElementById('btn-play-ending-from-hub').addEventListener('click', ()
 });
 
 document.getElementById('btn-close-cutscene').addEventListener('click', () => {
-    cancelAnimationFrame(fwRaf);
-    stopHouseBgm();
-    document.getElementById('fireworks-cutscene').classList.add('hidden');
-    isModalOpen = false;
+    const overlay = document.getElementById('fireworks-cutscene');
+    overlay.style.opacity = '0';
+    setTimeout(() => {
+        cancelAnimationFrame(fwRaf);
+        stopHouseBgm();
+        overlay.classList.add('hidden');
+        overlay.style.opacity = '';
+        isModalOpen = false;
+    }, 850);
 });
 
 document.getElementById('btn-mobile-hud-toggle').addEventListener('click', () => {

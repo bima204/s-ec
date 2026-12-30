@@ -1140,6 +1140,8 @@ body {
     font-family: 'Plus Jakarta Sans', sans-serif;
     text-align: center;
     overflow-y: auto;
+    opacity: 0;
+    transition: opacity 0.85s ease;
 }
 
 .fireworks-stage {

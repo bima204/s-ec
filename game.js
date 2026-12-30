@@ -1637,7 +1637,7 @@ function renderVnDataset() {
     const wrap = document.getElementById('vn-dataset-list');
     if (!wrap) return;
     let list = [];
-    try { list = JSON.parse(localStorage.getItem('rekap2026_vn_dataset') || '[]'); } catch (_) {}
+    try { list = JSON.parse(sessionStorage.getItem('rekap2026_vn_dataset') || '[]'); } catch (_) {}
     if (!list.length) {
         wrap.innerHTML = '';
         return;
@@ -2179,9 +2179,9 @@ document.getElementById('btn-record-vn').addEventListener('click', async (e) => 
                     audio: base64
                 };
                 try {
-                    const ds = JSON.parse(localStorage.getItem('rekap2026_vn_dataset') || '[]');
+                    const ds = JSON.parse(sessionStorage.getItem('rekap2026_vn_dataset') || '[]');
                     ds.push(entry);
-                    localStorage.setItem('rekap2026_vn_dataset', JSON.stringify(ds));
+                    sessionStorage.setItem('rekap2026_vn_dataset', JSON.stringify(ds));
                     renderVnDataset();
                 } catch (_) {}
 

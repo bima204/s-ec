@@ -845,7 +845,7 @@ const SAVE_KEY = 'rekap2026_save_v1';
 function saveGameState() {
     if (!gameStarted) return;
     try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({
+        sessionStorage.setItem(SAVE_KEY, JSON.stringify({
             questPhase,
             pickedFruit,
             hasMoney,
@@ -863,7 +863,7 @@ function saveGameState() {
 
 function loadGameState() {
     try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        const raw = sessionStorage.getItem(SAVE_KEY);
         if (!raw) return false;
         const s = JSON.parse(raw);
         questPhase = Number.isInteger(s.questPhase) ? s.questPhase : 0;

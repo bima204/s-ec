@@ -1024,8 +1024,12 @@ function openHouseCelebration(year) {
     document.getElementById('letter-modal-title').textContent = is2025 ? 'Kenangan Tahun 2025' : 'Akhirnya Sayang Sampai';
     document.getElementById('main-letter-text').textContent = LETTER_CONTENT[year] || LETTER_CONTENT[2026];
 
-    const webBtn = document.getElementById('btn-open-2025-web');
-    if (webBtn) webBtn.classList.toggle('hidden', !is2025);
+    const webBtn = document.getElementById('btn-open-year-web');
+    if (webBtn) {
+        webBtn.href = is2025 ? 'https://flowee2025.vercel.app/' : 'https://flowee2026.vercel.app/';
+        webBtn.innerHTML = `Buka Website ${year} &#127760;`;
+        webBtn.classList.remove('hidden');
+    }
 
     document.getElementById('letter-modal').classList.remove('hidden');
 }

@@ -1487,10 +1487,33 @@ function renderAlbum(selectedIndex = 0) {
     });
 }
 
+function renderVnDataset() {
+    const wrap = document.getElementById('vn-dataset-list');
+    if (!wrap) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('rekap2026_vn_dataset') || '[]'); } catch (_) {}
+    if (!list.length) {
+        wrap.innerHTML = '';
+        return;
+    }
+    wrap.innerHTML = '<h4 style="margin:14px 0 8px;font-family:\'Press Start 2P\',monospace;font-size:0.56rem;">DATASET VN FLOWEE</h4>';
+    list.forEach((entry, idx) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'background:#f7ebd2;border:2px solid #4a3525;padding:10px;margin-bottom:8px;';
+        div.innerHTML = `
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:4px;">VN #${idx + 1} (${entry.year}) &bull; ${entry.date}</div>
+            ${entry.wish ? `<div style="font-size:0.84rem;margin-bottom:6px;">"${entry.wish}"</div>` : ''}
+            <audio controls src="${entry.audio}" style="width:100%;height:32px;"></audio>
+        `;
+        wrap.appendChild(div);
+    });
+}
+
 function openHubModal(defaultTab = 'album') {
     isModalOpen = true;
     document.getElementById('hub-letter-copy').textContent = document.getElementById('main-letter-text').textContent;
     renderAlbum(0);
+    renderVnDataset();
     document.querySelectorAll('.hub-tile').forEach(t => {
         t.classList.toggle('active', t.dataset.tab === defaultTab);
     });
@@ -1962,6 +1985,33 @@ document.getElementById('btn-record-vn').addEventListener('click', async (e) => 
             document.getElementById('vn-playback').src = url;
             document.getElementById('vn-download').href = url;
             document.getElementById('vn-player-wrap').classList.remove('hidden');
+
+            // Simpan ke dataset (localStorage + server lokal /api/save-vn jika aktif)
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const base64 = reader.result;
+                const wishText = document.getElementById('wish-input').value.trim();
+                const entry = {
+                    year: activeHouseYear,
+                    date: new Date().toLocaleString('id-ID'),
+                    wish: wishText,
+                    audio: base64
+                };
+                try {
+                    const ds = JSON.parse(localStorage.getItem('rekap2026_vn_dataset') || '[]');
+                    ds.push(entry);
+                    localStorage.setItem('rekap2026_vn_dataset', JSON.stringify(ds));
+                    renderVnDataset();
+                } catch (_) {}
+
+                fetch('/api/save-vn', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(entry)
+                }).catch(() => {});
+            };
+            reader.readAsDataURL(blob);
+
             if (vnStream) {
                 vnStream.getTracks().forEach(t => t.stop());
                 vnStream = null;

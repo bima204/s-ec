@@ -24,11 +24,11 @@ const ALBUM_2026_FULL = [
 ];
 
 const ALBUM_2025_PHOTOS = [
-    { id: 1, img: "../luve/galeri/foto1.jpg", title: "2025 • Awal Kita", caption: "Kenangan manis di awal cerita kita tahun 2025." },
-    { id: 2, img: "../luve/galeri/foto6.jpg", title: "2025 • Our Trip", caption: "Jejak langkah menjelajah tempat baru bersama." },
-    { id: 3, img: "../luve/galeri/foto11.jpg", title: "2025 • Ponyoo", caption: "Momen lucu yang selalu bikin senyum." },
-    { id: 4, img: "../luve/galeri/foto16.jpg", title: "2025 • Kulineran", caption: "Momen makan bareng yang selalu seru." },
-    { id: 5, img: "../luve/galeri/foto26.jpg", title: "2025 • My Luvee", caption: "Potret favorit dari tahun 2025." }
+    { id: 1, img: "https://flowee2025.vercel.app/galeri/foto1.jpg", title: "2025 • Awal Kita", caption: "Kenangan manis di awal cerita kita tahun 2025." },
+    { id: 2, img: "https://flowee2025.vercel.app/galeri/foto6.jpg", title: "2025 • Our Trip", caption: "Jejak langkah menjelajah tempat baru bersama." },
+    { id: 3, img: "https://flowee2025.vercel.app/galeri/foto11.jpg", title: "2025 • Ponyoo", caption: "Momen lucu yang selalu bikin senyum." },
+    { id: 4, img: "https://flowee2025.vercel.app/galeri/foto16.jpg", title: "2025 • Kulineran", caption: "Momen makan bareng yang selalu seru." },
+    { id: 5, img: "https://flowee2025.vercel.app/galeri/foto26.jpg", title: "2025 • My Luvee", caption: "Potret favorit dari tahun 2025." }
 ];
 
 // Load custom captions from editor-foto.html if saved in browser
@@ -967,7 +967,7 @@ function exitHouse() {
 
 function openVideoModal(year) {
     isModalOpen = true;
-    const filename = year === 2025 ? '../luve/video/your-video.mp4' : 'video/1229 (1).mp4';
+    const filename = year === 2025 ? 'https://flowee2025.vercel.app/video/your-video.mp4' : 'video/1229 (1).mp4';
     document.getElementById('video-year-tag').textContent = `VIDEO REKAP ${year}`;
     document.getElementById('video-modal-title').textContent = `Kenangan Tahun ${year}`;
     document.getElementById('video-fallback-name').textContent = filename;

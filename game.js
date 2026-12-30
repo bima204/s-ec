@@ -928,20 +928,19 @@ let abunVoicePlayedThisVisit = false;
 
 const ABUN_SUBTITLES = {
     2025: [
-        { t: 0, text: "Halo sayang, ini adalah 2025." },
-        { t: 4, text: "Selamat datang di rumah kita di 2025 ya." },
-        { t: 7, text: "Sayang bisa melihat kenangan-kenangannya di sini." },
-        { t: 10, text: "Aku berharap di 2026 sayang sehat, sayang hebat," },
-        { t: 15, text: "sayang selalu menjadi diri sayang sendiri bersama aku dan selamanya, sayang." },
-        { t: 20, text: "Aku sayang banget sama sayang. Aku akan terus berubah menjadi lebih baik untuk sayang." }
+        { t: 0, text: "Halo Flowee, ini tahun 2025. Selamat datang di kenangan kita ya." },
+        { t: 8, text: "Sayangku, resolusi di 2026 akan tetap sama dan lebih baik lagi." },
+        { t: 16, text: "Aku sangat sayang banget sama sayangku. Sampai jumpa di tahun 2026!" },
+        { t: 23, text: "Selamat menikmati sayang. Aku sayang sayang, sebanyak apa pun aku sayang sayang." }
     ],
     2026: [
-        { t: 0, text: "Halo sayang, ini 2026 dan ini di penghujung tahun." },
-        { t: 5, text: "Aku berterima kasih sama sayang selama ini sudah bersama, dan aku minta maaf ya." },
-        { t: 11, text: "Resolusi di tahun 2027 semuanya lebih tertata, lebih rapi, dan lebih baik." },
-        { t: 16, text: "Sayangku, terima kasih ya di 2026 dengan hiruk-pikuknya." },
-        { t: 21, text: "Tapi di 2026 pasti banyak sekali yang perlu dievaluasi. Pasti akan lebih baik di 2027." },
-        { t: 28, text: "Terima kasih sudah bersama. I love you sayang. Sampai bertemu di 2027 akhir." }
+        { t: 0, text: "Halo sayang, ini 2026 dan besok sudah selesai tahun ini." },
+        { t: 10, text: "Sayangku, aku mau mengucapkan terima kasih banyak sekali sama sayang." },
+        { t: 16, text: "Dari awal tahun sampai sekarang, sayang selalu bersama aku, sabar sekali, dan selalu mengerti aku." },
+        { t: 27, text: "Sayangku, kita tahu lika-likunya sangat banyak, tapi banyak hal baik yang hadir di kehidupan kita." },
+        { t: 39, text: "Cinta, aku di sini akan selalu ada buat sayangku. Jadi bidadariku, jangan takut ya, aku tidak akan ke mana-mana." },
+        { t: 52, text: "Aku selalu sayang banget sama sayang. I love you sayang." },
+        { t: 56, text: "Resolusi 2027: semakin tertata, jujur, dan segalanya akan semakin membaik. I love you sayang, selamat menikmati." }
     ]
 };
 

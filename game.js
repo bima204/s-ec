@@ -974,6 +974,7 @@ function enterHouse(year) {
     playerSprite.position.set(0, 0.95, 3.0);
     btnSceneExit.classList.remove('hidden');
     updateQuestUI();
+    playAbunVoice(year);
 }
 
 function exitHouse() {
@@ -1183,7 +1184,7 @@ function triggerInteraction() {
             break;
 
         case 'abun':
-            playAbunVoice(activeHouseYear);
+            if (abunVoiceAudio.paused) playAbunVoice(activeHouseYear);
             document.getElementById('dialog-speaker').textContent = 'Abun';
             document.getElementById('dialog-text').textContent = activeHouseYear === 2025
                 ? 'Ini kenangan kita di tahun 2025, Sayang. Yuk dengerin suara Abun dan lihat lagi video rekap 2025!'

@@ -833,6 +833,8 @@ const interactPrompt = document.getElementById('interact-prompt');
 const btnSceneExit = document.getElementById('btn-scene-exit');
 const bgMusic = document.getElementById('bg-music');
 const abunVoiceAudio = new Audio();
+abunVoiceAudio.loop = false;
+let abunVoicePlayedThisVisit = false;
 
 function playAbunVoice(year) {
     const src = year === 2025 ? 'audio/2025.mp3' : 'audio/2026.mp3';
@@ -841,10 +843,12 @@ function playAbunVoice(year) {
     updateAudioButtons();
 
     abunVoiceAudio.pause();
+    abunVoiceAudio.loop = false;
     abunVoiceAudio.src = src;
     abunVoiceAudio.load();
     abunVoiceAudio.currentTime = 0;
     abunVoiceAudio.volume = 1.0;
+    abunVoicePlayedThisVisit = true;
     abunVoiceAudio.play().catch((err) => {
         console.log('Gagal memutar suara Abun:', err);
     });
@@ -974,6 +978,7 @@ function enterHouse(year) {
     playerSprite.position.set(0, 0.95, 3.0);
     btnSceneExit.classList.remove('hidden');
     updateQuestUI();
+    abunVoicePlayedThisVisit = false;
     playAbunVoice(year);
 }
 
@@ -1188,7 +1193,7 @@ function triggerInteraction() {
             break;
 
         case 'abun':
-            if (abunVoiceAudio.paused) playAbunVoice(activeHouseYear);
+            if (!abunVoicePlayedThisVisit && abunVoiceAudio.paused) playAbunVoice(activeHouseYear);
             document.getElementById('dialog-speaker').textContent = 'Abun';
             document.getElementById('dialog-text').textContent = activeHouseYear === 2025
                 ? 'Ini kenangan kita di tahun 2025, Sayang. Yuk dengerin suara Abun dan lihat lagi video rekap 2025!'

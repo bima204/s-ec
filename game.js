@@ -31,19 +31,25 @@ const ALBUM_2025_PHOTOS = [
     { id: 5, img: "https://flowee2025.vercel.app/galeri/foto26.jpg", title: "2025 • My Luvee", caption: "Potret favorit dari tahun 2025." }
 ];
 
-// Load custom captions from editor-foto.html if saved in browser
+// Load custom captions from captions.js or editor-foto.html (localStorage)
 try {
-    const savedAlbum = JSON.parse(localStorage.getItem('rekap2026_custom_album') || 'null');
-    if (Array.isArray(savedAlbum)) {
-        savedAlbum.forEach((item, idx) => {
-            if (ALBUM_2026_FULL[idx]) {
-                if (item.title) ALBUM_2026_FULL[idx].title = item.title;
-                if (item.caption) ALBUM_2026_FULL[idx].caption = item.caption;
-                const qMatch = PHOTO_QUEST_ITEMS.find(q => q.img === ALBUM_2026_FULL[idx].img);
-                if (qMatch) {
-                    if (item.title) qMatch.title = item.title;
-                    if (item.caption) qMatch.caption = item.caption;
-                }
+    const lsAlbum = JSON.parse(localStorage.getItem('rekap2026_custom_album') || 'null');
+    const lsQuest = JSON.parse(localStorage.getItem('rekap2026_custom_quest') || 'null');
+    const sourceAlbum = Array.isArray(lsAlbum) ? lsAlbum : (window.CUSTOM_CAPTIONS && Array.isArray(window.CUSTOM_CAPTIONS.album) ? window.CUSTOM_CAPTIONS.album : null);
+    const sourceQuest = Array.isArray(lsQuest) ? lsQuest : (window.CUSTOM_CAPTIONS && Array.isArray(window.CUSTOM_CAPTIONS.quest) ? window.CUSTOM_CAPTIONS.quest : null);
+
+    if (sourceAlbum && sourceAlbum.length > 0) {
+        ALBUM_2026_FULL.length = 0;
+        sourceAlbum.forEach((item, idx) => {
+            ALBUM_2026_FULL.push({ id: idx + 1, img: item.img, title: item.title, caption: item.caption });
+        });
+    }
+    if (sourceQuest && sourceQuest.length === 5) {
+        sourceQuest.forEach((item, idx) => {
+            if (PHOTO_QUEST_ITEMS[idx]) {
+                PHOTO_QUEST_ITEMS[idx].img = item.img;
+                PHOTO_QUEST_ITEMS[idx].title = item.title;
+                PHOTO_QUEST_ITEMS[idx].caption = item.caption;
             }
         });
     }

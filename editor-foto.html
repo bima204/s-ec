@@ -13,7 +13,7 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             padding: 24px 16px 60px;
         }
-        .wrap { max-width: 880px; margin: 0 auto; }
+        .wrap { max-width: 920px; margin: 0 auto; }
         .header-card {
             background: #fdf6e3;
             border: 4px solid #4a3525;
@@ -21,22 +21,19 @@
             padding: 20px;
             margin-bottom: 20px;
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
+            flex-direction: column;
             gap: 12px;
         }
         h1 {
             font-family: 'Press Start 2P', monospace;
             font-size: 0.95rem;
             line-height: 1.5;
-            margin-bottom: 6px;
         }
-        .sub { font-size: 0.88rem; color: #5a4433; }
+        .sub { font-size: 0.88rem; color: #5a4433; line-height: 1.55; }
         .actions { display: flex; flex-wrap: wrap; gap: 8px; }
         .btn {
             font-family: 'Press Start 2P', monospace;
-            font-size: 0.56rem;
+            font-size: 0.54rem;
             padding: 11px 14px;
             border: 3px solid #4a3525;
             background: #e9d7b5;
@@ -56,20 +53,23 @@
             align-items: flex-start;
         }
         .thumb {
-            width: 150px;
-            height: 150px;
+            width: 155px;
+            height: 155px;
             object-fit: cover;
             border: 3px solid #4a3525;
             background: #2b2019;
             flex-shrink: 0;
         }
         .fields { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
         .file-tag {
             font-family: 'Press Start 2P', monospace;
             font-size: 0.5rem;
             color: #9e6b3b;
         }
-        label { font-size: 0.8rem; font-weight: 700; }
+        .checks { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; font-weight: 700; }
+        .checks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        label.lbl { font-size: 0.8rem; font-weight: 700; }
         input[type="text"], textarea {
             width: 100%;
             padding: 9px 11px;
@@ -79,7 +79,7 @@
             font-family: inherit;
             font-size: 0.9rem;
         }
-        textarea { min-height: 76px; resize: vertical; }
+        textarea { min-height: 74px; resize: vertical; }
         .toast {
             position: fixed;
             bottom: 20px;
@@ -90,23 +90,26 @@
             padding: 12px 18px;
             font-weight: 700;
             display: none;
+            z-index: 50;
         }
         @media (max-width: 640px) {
             .photo-row { flex-direction: column; }
-            .thumb { width: 100%; height: 210px; object-fit: contain; }
+            .thumb { width: 100%; height: 220px; object-fit: contain; }
         }
     </style>
 </head>
 <body>
     <div class="wrap">
         <div class="header-card">
-            <div>
-                <h1>Form Keterangan Foto 2026</h1>
-                <p class="sub">Isi judul &amp; cerita di balik masing-masing foto. Klik <strong>Simpan Langsung</strong> untuk langsung masuk ke game di browser ini, atau <strong>Copy Kode JS</strong>.</p>
-            </div>
+            <h1>Form Caption Foto — Rekap 2026</h1>
+            <p class="sub">
+                Isi judul &amp; cerita di balik masing-masing foto di folder <code>galeri/</code>.
+                Centang <strong>Album</strong> untuk dimasukkan ke album rumah, dan centang maksimal <strong>5 Foto Misi</strong> untuk bola foto di taman.
+                Klik <strong>Download captions.js</strong> lalu timpa file <code>captions.js</code> di folder <code>rekap-2026/</code> supaya permanen!
+            </p>
             <div class="actions">
-                <button class="btn primary" id="btn-save">Simpan Langsung</button>
-                <button class="btn" id="btn-copy">Copy Kode JS</button>
+                <button class="btn primary" id="btn-save">Simpan ke Browser (Preview)</button>
+                <button class="btn primary" id="btn-download">Download captions.js</button>
                 <a class="btn" href="index.html">Buka Game &rarr;</a>
             </div>
         </div>
@@ -116,25 +119,25 @@
     <div id="toast" class="toast">Tersimpan!</div>
 
     <script>
-        const DEFAULT_PHOTOS = [
-            { id: 1, img: "galeri/web/foto22.jpg", title: "20 Jun • Kemeja Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg, manis bangettt bikin meleleh eheee lopp." },
-            { id: 2, img: "galeri/web/foto26.jpg", title: "30 Jun • Jalur Hutan", caption: "duduk cantikk di jalur hutan pinus kena cahaya matahari, anggun banget sih sayang pakai rok putih gini, bak bidadari nyasar di hutan mweheh." },
-            { id: 3, img: "galeri/web/foto30.jpg", title: "30 Jun • Tepi Telaga", caption: "wkwkwkw ketawa paling lepas di tepi telaga hijau! liat mata kita sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang." },
-            { id: 4, img: "galeri/web/foto1.jpg", title: "03 Sep • Sarapan Pagi", caption: "jam 06.30 pagi udah semangat sarapan nasgor sebelum berangkat, muka gemes bangettt sih ini siap-siap mau jalan-jalan ehe." },
-            { id: 5, img: "galeri/web/foto5.jpg", title: "03 Sep • Jalan Pagi", caption: "jalan pagi dengan udara sejuk dan langit cerah, tapi tetep sih yang paling bikin adem di hati ya ngeliatin sayang wkwk." },
-            { id: 6, img: "galeri/web/foto7.jpg", title: "03 Sep • Bougenville", caption: "tuhh liat bunga bougenville di belakang aja minder liat cancinya sayang, pose manis gini bikin aku makin jatuh cinta lhoooo." },
-            { id: 7, img: "galeri/web/foto12.jpg", title: "30 Okt • Taman Bunga", caption: "kerudung pinky ditambah bunga kecil di telinga, idiii lucunaaaa cewe ciapaciiii ini gemes banget asli dah huhuu." },
-            { id: 8, img: "galeri/web/foto18.jpg", title: "PPL-KKN • Semangat!", caption: "cieee yang udah pake ID card PPL-KKN, keren bangettt calon ibu guru hebat! capeknya kalah sama semangatnya sayang, bangga banget akuuu." }
+        const ALL_FILES = [
+            { img: "galeri/foto22.jpg", title: "20 Jun • Kemeja Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg, manis bangettt bikin meleleh eheee lopp.", inAlbum: true, isQuest: true },
+            { img: "galeri/foto26.jpg", title: "30 Jun • Jalur Hutan", caption: "duduk cantikk di jalur hutan pinus kena cahaya matahari, anggun banget sih sayang pakai rok putih gini, bak bidadari nyasar di hutan mweheh.", inAlbum: true, isQuest: true },
+            { img: "galeri/foto30.jpg", title: "30 Jun • Tepi Telaga", caption: "wkwkwkw ketawa paling lepas di tepi telaga hijau! liat mata kita sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang.", inAlbum: true, isQuest: true },
+            { img: "galeri/foto12.jpg", title: "30 Okt • Taman Bunga", caption: "kerudung pinky ditambah bunga kecil di telinga, idiii lucunaaaa cewe ciapaciiii ini gemes banget asli dah huhuu.", inAlbum: true, isQuest: true },
+            { img: "galeri/foto18.jpg", title: "PPL-KKN • Semangat!", caption: "cieee yang udah pake ID card PPL-KKN, keren bangettt calon ibu guru hebat! capeknya kalah sama semangatnya sayang, bangga banget akuuu.", inAlbum: true, isQuest: true },
+            { img: "galeri/IMG_0425.jpg", title: "03 Sep • Jalan Pagi", caption: "jalan pagi dengan udara sejuk dan langit cerah, tapi tetep sih yang paling bikin adem di hati ya ngeliatin sayang wkwk.", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_0459.jpg", title: "03 Sep • Bougenville", caption: "tuhh liat bunga bougenville di belakang aja minder liat cancinya sayang, pose manis gini bikin aku makin jatuh cinta lhoooo.", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_0475.jpg", title: "03 Sep • Taman Mekar", caption: "senyum ceria sayang di bawah matahari pagi, gemes bangettt.", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_3703.JPG", title: "PPL-KKN • Momen", caption: "satu lagi potret perjuangan sayang di masa PPL-KKN!", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_6818.jpg", title: "20 Jun • Kenangan", caption: "momen hangat di pertengahan tahun bareng sayang.", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_6897.jpg", title: "20 Jun • Siang Cerah", caption: "masih lanjut jalan siang dengan senyum manis sayang.", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_6901.jpg", title: "20 Jun • Santai", caption: "tiap detik bareng sayang selalu terasa ringan.", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_6912.jpg", title: "20 Jun • Penutup", caption: "hari yang manis di bulan Juni 2026.", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_7799.jpg", title: "30 Jun • Alam Teduh", caption: "suasana hutan pinus yang adem dan tenang.", inAlbum: true, isQuest: false },
+            { img: "galeri/IMG_7831.jpg", title: "30 Jun • Tawa Telaga", caption: "salah satu tawa paling tulus di tahun 2026.", inAlbum: true, isQuest: false }
         ];
 
-        let photos = DEFAULT_PHOTOS;
-        try {
-            const saved = JSON.parse(localStorage.getItem('rekap2026_custom_album') || 'null');
-            if (Array.isArray(saved) && saved.length === DEFAULT_PHOTOS.length) {
-                photos = saved;
-            }
-        } catch (_) {}
-
+        let photos = ALL_FILES;
         const grid = document.getElementById('photo-grid');
         photos.forEach((p, idx) => {
             const row = document.createElement('div');
@@ -142,10 +145,16 @@
             row.innerHTML = `
                 <img class="thumb" src="${p.img}" alt="${p.title}">
                 <div class="fields">
-                    <div class="file-tag">FOTO #${idx + 1} &bull; ${p.img}</div>
-                    <label>Judul / Tanggal</label>
+                    <div class="top-row">
+                        <div class="file-tag">FOTO #${idx + 1} &bull; ${p.img}</div>
+                        <div class="checks">
+                            <label><input type="checkbox" data-idx="${idx}" data-field="inAlbum" ${p.inAlbum ? 'checked' : ''}> Album</label>
+                            <label><input type="checkbox" data-idx="${idx}" data-field="isQuest" ${p.isQuest ? 'checked' : ''}> 5 Foto Misi</label>
+                        </div>
+                    </div>
+                    <label class="lbl">Judul / Tanggal</label>
                     <input type="text" data-idx="${idx}" data-field="title" value="${p.title.replace(/"/g, '&quot;')}">
-                    <label>Cerita di Balik Foto</label>
+                    <label class="lbl">Caption / Cerita di Balik Foto</label>
                     <textarea data-idx="${idx}" data-field="caption">${p.caption}</textarea>
                 </div>
             `;
@@ -155,29 +164,37 @@
         function collectData() {
             document.querySelectorAll('[data-idx]').forEach(el => {
                 const i = Number(el.dataset.idx);
-                photos[i][el.dataset.field] = el.value.trim();
+                const f = el.dataset.field;
+                photos[i][f] = el.type === 'checkbox' ? el.checked : el.value.trim();
             });
-            return photos;
+            const album = photos.filter(p => p.inAlbum).map(p => ({ img: p.img, title: p.title, caption: p.caption }));
+            const quest = photos.filter(p => p.isQuest).slice(0, 5).map(p => ({ img: p.img, title: p.title, caption: p.caption }));
+            return { album, quest };
         }
 
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.textContent = msg;
             t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 2400);
+            setTimeout(() => { t.style.display = 'none'; }, 2600);
         }
 
         document.getElementById('btn-save').addEventListener('click', () => {
-            localStorage.setItem('rekap2026_custom_album', JSON.stringify(collectData()));
-            showToast('Keterangan foto tersimpan ke game!');
+            const { album, quest } = collectData();
+            localStorage.setItem('rekap2026_custom_album', JSON.stringify(album));
+            if (quest.length === 5) localStorage.setItem('rekap2026_custom_quest', JSON.stringify(quest));
+            showToast(`Tersimpan! (${album.length} foto Album, ${quest.length} foto Misi)`);
         });
 
-        document.getElementById('btn-copy').addEventListener('click', () => {
-            const data = collectData();
-            const code = 'const ALBUM_2026_FULL = ' + JSON.stringify(data, null, 4) + ';';
-            navigator.clipboard.writeText(code).then(() => {
-                showToast('Kode JS berhasil di-copy!');
-            });
+        document.getElementById('btn-download').addEventListener('click', () => {
+            const payload = collectData();
+            const content = 'window.CUSTOM_CAPTIONS = ' + JSON.stringify(payload, null, 4) + ';\n';
+            const blob = new Blob([content], { type: 'application/javascript' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'captions.js';
+            a.click();
+            showToast('captions.js ter-download! Timpa file captions.js di folder rekap-2026.');
         });
     </script>
 </body>

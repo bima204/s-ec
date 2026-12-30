@@ -844,6 +844,17 @@ const abunVoiceAudio = new Audio();
 abunVoiceAudio.loop = false;
 let abunVoicePlayedThisVisit = false;
 
+function updateAbunVoiceBtn() {
+    const btn = document.getElementById('btn-play-abun-voice');
+    if (!btn) return;
+    const isPlaying = !abunVoiceAudio.paused && !abunVoiceAudio.ended;
+    btn.innerHTML = isPlaying ? '&#128263; Matikan Suara Abun' : '&#128266; Putar Suara Abun';
+}
+
+abunVoiceAudio.addEventListener('ended', updateAbunVoiceBtn);
+abunVoiceAudio.addEventListener('pause', updateAbunVoiceBtn);
+abunVoiceAudio.addEventListener('play', updateAbunVoiceBtn);
+
 function playAbunVoice(year) {
     const src = year === 2025 ? 'audio/2025.mp3' : 'audio/2026.mp3';
     stopCozyBGM();
@@ -857,8 +868,9 @@ function playAbunVoice(year) {
     abunVoiceAudio.currentTime = 0;
     abunVoiceAudio.volume = 1.0;
     abunVoicePlayedThisVisit = true;
-    abunVoiceAudio.play().catch((err) => {
+    abunVoiceAudio.play().then(updateAbunVoiceBtn).catch((err) => {
         console.log('Gagal memutar suara Abun:', err);
+        updateAbunVoiceBtn();
     });
 }
 
@@ -867,6 +879,7 @@ function stopAbunVoice() {
         abunVoiceAudio.pause();
         abunVoiceAudio.currentTime = 0;
     }
+    updateAbunVoiceBtn();
 }
 
 function updateQuestUI() {
@@ -1856,7 +1869,11 @@ document.getElementById('clue-ok').addEventListener('click', () => {
 });
 
 document.getElementById('btn-play-abun-voice').addEventListener('click', () => {
-    playAbunVoice(activeHouseYear);
+    if (!abunVoiceAudio.paused && !abunVoiceAudio.ended) {
+        stopAbunVoice();
+    } else {
+        playAbunVoice(activeHouseYear);
+    }
 });
 
 document.getElementById('btn-to-wish').addEventListener('click', () => {

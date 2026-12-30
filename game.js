@@ -1824,6 +1824,7 @@ document.querySelectorAll('[data-close]').forEach(btn => {
         if (id === 'arcade-modal') clearInterval(tTimer);
         if (id === 'video-modal') document.getElementById('recap-video').pause();
         if (id === 'photobooth-modal') stopBoothCamera();
+        if (id === 'wish-modal') stopWishMic();
         isModalOpen = false;
     });
 });
@@ -1853,7 +1854,39 @@ document.getElementById('btn-video-done').addEventListener('click', () => {
     openHubModal('album');
 });
 
-document.getElementById('btn-make-wish').addEventListener('click', () => {
+// =========================================================
+// VN RECORDER & TIUP LILIN PAKAI SUARA (MICROPHONE)
+// =========================================================
+let vnStream = null;
+let vnRecorder = null;
+let vnChunks = [];
+let blowStream = null;
+let blowRaf = null;
+let candleBlown = false;
+
+function stopWishMic() {
+    if (blowRaf) {
+        cancelAnimationFrame(blowRaf);
+        blowRaf = null;
+    }
+    if (blowStream) {
+        blowStream.getTracks().forEach(t => t.stop());
+        blowStream = null;
+    }
+    if (vnRecorder && vnRecorder.state === 'recording') {
+        vnRecorder.stop();
+    }
+    if (vnStream) {
+        vnStream.getTracks().forEach(t => t.stop());
+        vnStream = null;
+    }
+    document.getElementById('blow-meter-wrap').classList.add('hidden');
+}
+
+function finishBlowCandle() {
+    if (candleBlown) return;
+    candleBlown = true;
+    stopWishMic();
     const wishVal = document.getElementById('wish-input').value.trim();
     if (wishVal) document.getElementById('saved-wish-note').textContent = wishVal;
     document.getElementById('candle-flame').classList.add('blown');
@@ -1861,9 +1894,96 @@ document.getElementById('btn-make-wish').addEventListener('click', () => {
     setTimeout(() => {
         document.getElementById('wish-modal').classList.add('hidden');
         document.getElementById('candle-flame').classList.remove('blown');
+        candleBlown = false;
         openVideoModal(activeHouseYear);
-    }, 550);
+    }, 650);
+}
+
+document.getElementById('btn-record-vn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (vnRecorder && vnRecorder.state === 'recording') {
+        vnRecorder.stop();
+        btn.classList.remove('recording');
+        btn.innerHTML = '&#127908; Rekam Ulang VN';
+        return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Browser tidak mendukung rekaman mic.');
+        return;
+    }
+    try {
+        vnStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        vnChunks = [];
+        vnRecorder = new MediaRecorder(vnStream);
+        vnRecorder.ondataavailable = (ev) => {
+            if (ev.data.size > 0) vnChunks.push(ev.data);
+        };
+        vnRecorder.onstop = () => {
+            const blob = new Blob(vnChunks, { type: 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            document.getElementById('vn-playback').src = url;
+            document.getElementById('vn-download').href = url;
+            document.getElementById('vn-player-wrap').classList.remove('hidden');
+            if (vnStream) {
+                vnStream.getTracks().forEach(t => t.stop());
+                vnStream = null;
+            }
+        };
+        vnRecorder.start();
+        btn.classList.add('recording');
+        btn.innerHTML = '&#9209; Stop VN';
+    } catch (_) {
+        alert('Izin mikrofon belum aktif. Pastikan buka lewat HTTPS / localhost.');
+    }
 });
+
+document.getElementById('btn-mic-blow').addEventListener('click', async () => {
+    if (blowStream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Browser tidak mendukung deteksi suara mic.');
+        return;
+    }
+    try {
+        ensureAudio();
+        blowStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const source = audioCtx.createMediaStreamSource(blowStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const meterFill = document.getElementById('blow-meter-fill');
+        const meterWrap = document.getElementById('blow-meter-wrap');
+        meterWrap.classList.remove('hidden');
+
+        let blowHold = 0;
+        const checkBlow = () => {
+            if (!blowStream || candleBlown) return;
+            analyser.getByteFrequencyData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) sum += data[i];
+            const avg = sum / data.length;
+            const pct = Math.min(100, Math.round((avg / 65) * 100));
+            meterFill.style.width = `${pct}%`;
+
+            if (avg > 38) {
+                blowHold++;
+                if (blowHold >= 6) {
+                    finishBlowCandle();
+                    return;
+                }
+            } else {
+                blowHold = Math.max(0, blowHold - 1);
+            }
+            blowRaf = requestAnimationFrame(checkBlow);
+        };
+        checkBlow();
+    } catch (_) {
+        alert('Izin mikrofon belum aktif. Bisa pakai tombol Tiup Lilin langsung di bawah ya!');
+    }
+});
+
+document.getElementById('btn-make-wish').addEventListener('click', finishBlowCandle);
 
 let titleMusicUserOff = false;
 

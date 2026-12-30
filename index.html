@@ -174,7 +174,24 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
                 <div class="cake-base"></div>
             </div>
             <input type="text" id="wish-input" class="wish-input" placeholder="Tulis harapan sayang untuk tahun depan...">
-            <button id="btn-make-wish" class="win-btn primary full-btn">Pejamkan lilinnya &rarr;</button>
+
+            <!-- VOICE NOTE (VN) & TIUP LILIN PAKAI SUARA -->
+            <div class="vn-box">
+                <div class="vn-row">
+                    <button id="btn-record-vn" class="win-btn small">&#127908; Rekam VN Harapan</button>
+                    <button id="btn-mic-blow" class="win-btn small">&#128168; Tiup Pakai Suara</button>
+                </div>
+                <div id="blow-meter-wrap" class="blow-meter-wrap hidden">
+                    <small id="blow-status">Tiup mic sekarang untuk memadamkan lilin...</small>
+                    <div class="blow-track"><div id="blow-meter-fill" class="blow-fill"></div></div>
+                </div>
+                <div id="vn-player-wrap" class="vn-player-wrap hidden">
+                    <audio id="vn-playback" controls></audio>
+                    <a id="vn-download" class="win-btn small" download="vn-harapan-flowee.webm" style="text-decoration:none;display:inline-block;margin-top:6px;">Simpan VN &#128190;</a>
+                </div>
+            </div>
+
+            <button id="btn-make-wish" class="win-btn primary full-btn">Tiup Lilin &amp; Lanjut &rarr;</button>
         </div>
     </div>
 

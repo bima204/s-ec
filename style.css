@@ -653,6 +653,55 @@ body {
     margin-bottom: 10px;
 }
 
+.vn-box {
+    background: rgba(255, 246, 227, 0.08);
+    border: 2px dashed #d4b483;
+    padding: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vn-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.vn-row .win-btn.recording {
+    background: #d94a38;
+    color: #fff;
+}
+
+.blow-meter-wrap small {
+    display: block;
+    font-size: 0.78rem;
+    color: #f4d58d;
+    margin-bottom: 5px;
+}
+
+.blow-track {
+    width: 100%;
+    height: 10px;
+    background: #2b212a;
+    border: 1.5px solid #d4b483;
+    overflow: hidden;
+}
+
+.blow-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #ffd166, #ff7597);
+    transition: width 0.08s linear;
+}
+
+#vn-playback {
+    width: 100%;
+    height: 34px;
+}
+
 /* SKY BANNER HUB (PERSIS "HALO, KAMU.") */
 .hub-banner {
     position: relative;

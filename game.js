@@ -2489,7 +2489,11 @@ function startFireworksCutscene() {
     const overlay = document.getElementById('fireworks-cutscene');
     const cv = document.getElementById('fireworks-canvas');
     const ctx = cv.getContext('2d');
-    const W = 475, H = 235;
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const W = isPortrait ? 240 : 475;
+    const H = isPortrait ? Math.max(360, Math.round(240 * (window.innerHeight / window.innerWidth))) : 235;
+    const ox = isPortrait ? Math.round((W - 475) / 2) : 0;
+    const oy = isPortrait ? H - 235 : 0;
     cv.width = W;
     cv.height = H;
 
@@ -2518,7 +2522,7 @@ function startFireworksCutscene() {
         }
     };
 
-    const stars = Array.from({ length: 230 }, () => [rnd() * W, rnd() * 180, rnd() * 6]);
+    const stars = Array.from({ length: 230 }, () => [rnd() * W, rnd() * (H - 55), rnd() * 6]);
     const city = Array.from({ length: 110 }, () => {
         const x = rnd() < 0.6 ? rnd() * 175 : 320 + rnd() * 155;
         return [x, 201 + rnd() * 14];
@@ -2528,15 +2532,21 @@ function startFireworksCutscene() {
         214 + rnd() * 19,
         ['#f2a0c0', '#fff1c9', '#b99cf0'][rnd() * 3 | 0]
     ]);
-    const puffs = [
-        [380, 86, 20, 9], [405, 76, 18, 13], [428, 88, 28, 10], [455, 82, 22, 12], [360, 91, 16, 4],
-        [20, 170, 24, 15], [48, 182, 30, 9], [440, 165, 22, 18], [415, 180, 34, 9], [468, 178, 20, 14]
-    ];
-    const fw = [
-        [95, 75, 48, '#ff8fc0'], [57, 121, 28, '#f27ab8'], [130, 111, 27, '#ffd08a'],
-        [55, 37, 18, '#e9a3d8'], [137, 29, 17, '#ffc0a0']
-    ];
-    const meteors = [[325, 37], [285, 147], [390, 132], [190, 17]];
+    const puffs = isPortrait
+        ? [[195, 92, 22, 10], [218, 84, 18, 12], [28, 150, 22, 12], [214, 165, 22, 14]]
+        : [
+            [380, 86, 20, 9], [405, 76, 18, 13], [428, 88, 28, 10], [455, 82, 22, 12], [360, 91, 16, 4],
+            [20, 170, 24, 15], [48, 182, 30, 9], [440, 165, 22, 18], [415, 180, 34, 9], [468, 178, 20, 14]
+        ];
+    const fw = isPortrait
+        ? [[48, 118, 34, '#ff8fc0'], [190, 136, 26, '#ffd08a'], [74, 185, 24, '#f27ab8'], [172, 215, 20, '#e9a3d8']]
+        : [
+            [95, 75, 48, '#ff8fc0'], [57, 121, 28, '#f27ab8'], [130, 111, 27, '#ffd08a'],
+            [55, 37, 18, '#e9a3d8'], [137, 29, 17, '#ffc0a0']
+        ];
+    const meteors = isPortrait
+        ? [[185, 32], [115, 155], [215, 142]]
+        : [[325, 37], [285, 147], [390, 132], [190, 17]];
     const digits = {
         2: ['11110', '00011', '00011', '01110', '11000', '11000', '11111'],
         0: ['01110', '11011', '11011', '11011', '11011', '11011', '01110'],
@@ -2544,14 +2554,15 @@ function startFireworksCutscene() {
     };
 
     function title(t) {
+        const tx = isPortrait ? 58 : 173, ty = isPortrait ? 20 : 26;
         [...'2027'].forEach((d, i) => digits[d].forEach((row, r) => [...row].forEach((v, c) => {
             if (v !== '1') return;
-            const x = 173 + i * 32 + c * 5, y = 26 + r * 4;
+            const x = tx + i * 32 + c * 5, y = ty + r * 4;
             R(x - 2, y - 2, 9, 8, '#ff7fa8', 0.12);
             R(x + 1, y + 2, 5, 4, '#8d3b62');
             R(x, y, 5, 4, ['#fff0c4', '#ffe0b0', '#ffc7a6', '#ffadab', '#ff98ae', '#ff85ae', '#f4739f'][r]);
         })));
-        [[176, 26], [292, 24]].forEach(([x, y], i) => {
+        [[tx + 3, ty], [tx + 119, ty - 2]].forEach(([x, y], i) => {
             const a = 0.5 + 0.5 * Math.sin(t / 300 + i * 2);
             R(x - 3, y, 7, 1, '#fff', a);
             R(x, y - 3, 1, 7, '#fff', a);
@@ -2592,27 +2603,32 @@ function startFireworksCutscene() {
 
     let lastFwSound = -1;
     function frame(t) {
+        const bandH = Math.ceil(H / 8);
         ['#10112b', '#151534', '#1b1a3f', '#221f4b', '#2b2557', '#362b61', '#443368', '#564071']
-            .forEach((c, i) => R(0, i * 27, W, 27, c));
+            .forEach((c, i) => R(0, i * bandH, W, bandH, c));
         seed = 99;
         for (let i = 0; i < 500; i++) {
             const u = rnd();
-            E(210 + u * 265, 185 - u * 150 + (rnd() - 0.5) * 50, (3 + rnd() * 5) | 0, 2, '#8d5fb0', 0.035);
+            E(W * 0.42 + u * (W * 0.58), H * 0.78 - u * (H * 0.64) + (rnd() - 0.5) * 50, (3 + rnd() * 5) | 0, 2, '#8d5fb0', 0.035);
         }
         stars.forEach(([x, y, p], i) => {
             const a = 0.35 + 0.6 * Math.abs(Math.sin(t / 900 + p));
             R(x, y, 1, 1, '#fff', a);
             if (i % 23 < 1) { R(x - 2, y, 5, 1, '#ffe9b0', a); R(x, y - 2, 1, 5, '#ffe9b0', a); }
         });
-        [[411, 22], [428, 30], [419, 43], [402, 33]].forEach(([x, y], i, a) => {
+        const cons = isPortrait
+            ? [[202, 20], [219, 28], [210, 41], [193, 31]]
+            : [[411, 22], [428, 30], [419, 43], [402, 33]];
+        cons.forEach(([x, y], i, a) => {
             const [n, m] = a[(i + 1) % 4];
             for (let k = 0; k < 20; k++) R(x + (n - x) * k / 20, y + (m - y) * k / 20, 1, 1, '#cfd8ff', 0.35);
             R(x - 1, y - 1, 2, 2, '#fff');
         });
-        E(378, 51, 19, 19, '#ffd98a', 0.08);
+        const mx = isPortrait ? 198 : 378, my = isPortrait ? 56 : 51;
+        E(mx, my, 19, 19, '#ffd98a', 0.08);
         for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++) {
             if (x * x + y * y <= 144 && (x - 6) ** 2 + (y + 4) ** 2 > 110) {
-                R(378 + x, 51 + y, 1, 1, x < -7 ? '#ffd57a' : '#ffeeb5');
+                R(mx + x, my + y, 1, 1, x < -7 ? '#ffd57a' : '#ffeeb5');
             }
         }
         meteors.forEach(([x, y], i) => {
@@ -2645,16 +2661,18 @@ function startFireworksCutscene() {
             for (let k = 0; k < 30; k++) R(x + k * s * 1.5, y - k, 1, 1, '#ffb3c8', k / 34);
         });
         heart(50, 33, '#ff8fb4');
-        for (let x = 0; x < W; x++) {
+        ctx.save();
+        ctx.translate(ox, oy);
+        for (let x = 0; x < 475; x++) {
             const a = 196 + Math.sin(x / 37) * 5 + Math.sin(x / 13) * 2;
-            R(x, a, 1, H - a, '#2b2a57');
+            R(x, a, 1, 235 - a, '#2b2a57');
             const b = 208 + Math.sin(x / 51 + 2) * 4;
-            R(x, b, 1, H - b, '#1c1d40');
+            R(x, b, 1, 235 - b, '#1c1d40');
         }
         city.forEach(([x, y], i) => R(x, y, 1, 1, '#ffca7a', 0.4 + 0.5 * Math.abs(Math.sin(t / 700 + i))));
         for (let x = 110; x < 370; x++) {
             const y = 236 - 24 * Math.max(0, 1 - ((x - 240) / 130) ** 2);
-            R(x, y, 1, H - y, '#263f3a');
+            R(x, y, 1, 235 - y, '#263f3a');
             R(x, y - (x * 7 % 4), 1, 3, '#4c7450');
         }
         flowers.forEach(([x, y, c]) => {
@@ -2683,6 +2701,7 @@ function startFireworksCutscene() {
             R(x + dx, y + dy, 1, 1, '#f3ffb0');
         });
         heart(229, 143 + Math.round(Math.sin(t / 450) * 2), '#ff7fa3');
+        ctx.restore();
         title(t);
     }
 

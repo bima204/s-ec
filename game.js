@@ -1215,6 +1215,15 @@ function openHouseCelebration(year) {
         webBtn.href = is2025 ? 'https://flowee2025.vercel.app/' : 'https://flowee2026.vercel.app/';
         webBtn.innerHTML = `Buka Website ${year} &#127760;`;
         webBtn.classList.remove('hidden');
+        if (!webBtn.dataset.boundAudioStop) {
+            webBtn.dataset.boundAudioStop = '1';
+            webBtn.addEventListener('click', () => {
+                stopHouseBgm();
+                stopAbunVoice();
+                if (bgMusic && !bgMusic.paused) bgMusic.pause();
+                updateAudioButtons();
+            });
+        }
     }
 
     document.getElementById('letter-modal').classList.remove('hidden');

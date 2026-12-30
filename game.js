@@ -1171,10 +1171,17 @@ function exitHouse() {
 
 function openVideoModal(year) {
     isModalOpen = true;
-    const filename = year === 2025 ? 'https://flowee2025.vercel.app/video/your-video.mp4' : 'video/1229 (1).mp4';
+    const streamFile = year === 2025 ? 'https://flowee2025.vercel.app/video/your-video.mp4' : 'video/rekap-2026-lite.mp4';
+    const fullFile = year === 2025 ? 'https://flowee2025.vercel.app/video/your-video.mp4' : 'video/1229 (1).mp4';
     document.getElementById('video-year-tag').textContent = `VIDEO REKAP ${year}`;
     document.getElementById('video-modal-title').textContent = `Kenangan Tahun ${year}`;
-    document.getElementById('video-fallback-name').textContent = filename;
+    document.getElementById('video-fallback-name').textContent = streamFile;
+
+    const dlBtn = document.getElementById('btn-video-download');
+    if (dlBtn) {
+        dlBtn.href = encodeURI(fullFile);
+        dlBtn.download = `Rekap-${year}-FullHD.mp4`;
+    }
 
     // Pause BGM & suara Abun saat video diputar agar suaranya tidak tabrakan
     stopAbunVoice();
@@ -1191,7 +1198,7 @@ function openVideoModal(year) {
         vid.classList.add('hidden');
         fb.classList.remove('hidden');
     };
-    vid.src = encodeURI(filename);
+    vid.src = encodeURI(streamFile);
     vid.load();
     document.getElementById('video-modal').classList.remove('hidden');
 }

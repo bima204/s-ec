@@ -152,15 +152,18 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
             <div class="win-subtitle-tag" id="video-year-tag">VIDEO REKAP 2026</div>
             <h2 class="win-heading" id="video-modal-title">Kenangan Tahun 2026</h2>
             <div class="video-frame-box">
-                <video id="recap-video" controls playsinline>
-                    <source id="recap-video-src" src="video/rekap-2026.mp4" type="video/mp4">
+                <video id="recap-video" controls playsinline preload="metadata">
+                    <source id="recap-video-src" src="video/rekap-2026-lite.mp4" type="video/mp4">
                 </video>
                 <div id="video-fallback" class="img-fallback hidden">
-                    <p id="video-fallback-name">video/rekap-2026.mp4</p>
+                    <p id="video-fallback-name">video/rekap-2026-lite.mp4</p>
                     <small>Taruh file video rekapnya di folder <code>video/</code> sesuai nama file ini ya!</small>
                 </div>
             </div>
-            <button id="btn-video-done" class="win-btn primary full-btn">Tutup &amp; Buka Album</button>
+            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+                <a id="btn-video-download" class="win-btn" href="video/1229%20(1).mp4" download="Rekap-2026-FullHD.mp4" style="flex:1;text-align:center;text-decoration:none;">&#11015; Download Full HD</a>
+                <button id="btn-video-done" class="win-btn primary" style="flex:1;">Tutup &amp; Buka Album</button>
+            </div>
         </div>
     </div>
 

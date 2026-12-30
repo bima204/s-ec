@@ -801,9 +801,55 @@ body {
 
 .hub-menu-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
     margin-bottom: 14px;
+}
+
+.ending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ending-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 3px solid #4a3525;
+    background: #f5e9ce;
+    flex-wrap: wrap;
+}
+
+.ending-row.unlocked {
+    background: #dff2d8;
+}
+
+.ending-row.locked {
+    background: #e9e2d3;
+    opacity: 0.72;
+}
+
+.ending-row h4 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.56rem;
+    margin-bottom: 4px;
+}
+
+.ending-row p {
+    font-size: 0.84rem;
+    color: #5a4433;
+}
+
+.lock-pill {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.48rem;
+    padding: 6px 10px;
+    border: 2px solid #4a3525;
+    background: #d6cfc2;
+    color: #5a534c;
 }
 
 .hub-tile {
@@ -830,6 +876,17 @@ body {
 }
 
 /* ALBUM */
+.album-year-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.album-year-switch .win-btn.active-year {
+    background: #4a3525;
+    color: #fdf6e3;
+}
+
 .album-main-frame {
     width: 100%;
     height: 290px;
@@ -1058,6 +1115,177 @@ body {
     font-size: 0.78rem;
     color: #fdf6e3;
     background: rgba(29, 23, 20, 0.75);
+}
+
+/* =========================================
+   NIGHT FIREWORKS CUTSCENE (2026 -> 2027)
+========================================= */
+.fireworks-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    background: #10112b;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    text-align: center;
+    overflow-y: auto;
+}
+
+.fireworks-stage {
+    position: relative;
+    width: min(100vw, 202vh);
+    aspect-ratio: 475 / 235;
+    container-type: inline-size;
+}
+
+#fireworks-canvas {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    display: block;
+}
+
+.fireworks-stage > *:not(canvas) {
+    position: absolute;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.fw-box {
+    left: 29%;
+    width: 42%;
+    top: 36%;
+    padding: 1.2cqw 1cqw;
+    color: #fff3dc;
+    font-size: 1.45cqw;
+    line-height: 1.6;
+    background: #171739e6;
+    border: 0.25cqw double #e8b98e;
+}
+
+.fw-see,
+.fw-love {
+    left: 0;
+    width: 100%;
+}
+
+.fw-see {
+    top: 49%;
+    color: #f09ac0;
+    font-size: 1.2cqw;
+}
+
+.fw-love {
+    top: 54%;
+    color: #ff9db8;
+    font: 700 1.35cqw 'Pixelify Sans', monospace;
+    text-shadow: 0 0 8px #ff5f93;
+}
+
+.credits-viewport {
+    left: 24%;
+    width: 52%;
+    top: 25%;
+    height: 22%;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+}
+
+.credits-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2cqw;
+    color: #fdf6e3;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    animation: rollCredits 18s linear infinite;
+}
+
+@keyframes rollCredits {
+    0% { transform: translateY(10cqw); }
+    100% { transform: translateY(-34cqw); }
+}
+
+.credit-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.95cqw;
+    color: #ffe89e;
+}
+
+.credit-line {
+    font-size: 1.15cqw;
+    line-height: 1.45;
+    color: #f4efe4;
+}
+
+.credit-end {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1cqw;
+    color: #ff9ebb;
+    margin-top: 0.5cqw;
+}
+
+.fw-next-btn {
+    right: 2%;
+    bottom: 4%;
+    font: 500 1.3cqw 'Pixelify Sans', monospace;
+    padding: 1cqw 1.6cqw;
+    background: #f3dcb4;
+    color: #4a2b25;
+    border: 0.3cqw solid #a8684e;
+    border-radius: 0.3cqw;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.fw-next-btn:hover {
+    background: #ffeac6;
+}
+
+.fw-next-btn:focus-visible {
+    outline: 3px solid #fff;
+}
+
+@media (orientation: portrait) {
+    .fireworks-stage {
+        width: 100vw;
+        aspect-ratio: auto;
+    }
+    #fireworks-canvas {
+        height: auto;
+    }
+    .fireworks-stage > *:not(canvas) {
+        position: static;
+    }
+    .fw-box {
+        margin: 16px;
+        width: auto;
+        padding: 14px;
+        font-size: 16px;
+    }
+    .credits-viewport {
+        width: auto;
+        height: 130px;
+        margin: 12px 16px 4px;
+    }
+    .credits-scroll { gap: 12px; }
+    .credit-title { font-size: 11px; }
+    .credit-line { font-size: 13px; }
+    .credit-end { font-size: 12px; }
+    .fw-see {
+        font-size: 14px;
+    }
+    .fw-love {
+        font-size: 17px;
+        margin: 12px 0;
+    }
+    .fw-next-btn {
+        font-size: 16px;
+        padding: 10px 18px;
+        margin-bottom: 24px;
+    }
 }
 
 .mobile-hud-toggle {

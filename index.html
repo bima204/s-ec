@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Taman Kecil — Rekap 2026</title>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&family=VT323&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -237,6 +237,10 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
                     <span class="tile-icon">&#128221;</span>
                     <span class="tile-name">Catatan</span>
                 </button>
+                <button class="hub-tile" data-tab="ending">
+                    <span class="tile-icon">&#127878;</span>
+                    <span class="tile-name">Ending</span>
+                </button>
             </div>
 
             <!-- TAB: SURAT -->
@@ -248,6 +252,10 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
 
             <!-- TAB: ALBUM -->
             <div id="tab-album" class="hub-pane hidden">
+                <div class="album-year-switch">
+                    <button id="btn-album-2025" class="win-btn small">Album 2025</button>
+                    <button id="btn-album-2026" class="win-btn small active-year">Album 2026</button>
+                </div>
                 <div class="album-viewer">
                     <div class="album-main-frame">
                         <img id="album-main-img" src="galeri/foto1.jpg" alt="Foto Kenangan">
@@ -296,6 +304,47 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
                     </div>
                 </div>
                 <div id="vn-dataset-list" class="vn-dataset-list"></div>
+            </div>
+
+            <!-- TAB: ENDING CREDIT SCENE & TAHUN 2027-2030 -->
+            <div id="tab-ending" class="hub-pane hidden">
+                <div class="ending-list">
+                    <div class="ending-row unlocked">
+                        <div>
+                            <h4>&#127878; Credit Scene Akhir (2026 &rarr; 2027)</h4>
+                            <p>Abun &amp; Flowee menonton kembang api bunga di bawah bulan dan bintang.</p>
+                        </div>
+                        <button id="btn-play-ending-from-hub" class="win-btn primary">Putar Scene &rarr;</button>
+                    </div>
+                    <div class="ending-row locked">
+                        <div>
+                            <h4>&#128274; Kenangan Tahun 2027</h4>
+                            <p>Masih terkunci. Tunggu tahun 2027 tiba ya, Sayang.</p>
+                        </div>
+                        <span class="lock-pill">TERKUNCI</span>
+                    </div>
+                    <div class="ending-row locked">
+                        <div>
+                            <h4>&#128274; Kenangan Tahun 2028</h4>
+                            <p>Masih terkunci. Tunggu tahun 2028 tiba ya, Sayang.</p>
+                        </div>
+                        <span class="lock-pill">TERKUNCI</span>
+                    </div>
+                    <div class="ending-row locked">
+                        <div>
+                            <h4>&#128274; Kenangan Tahun 2029</h4>
+                            <p>Masih terkunci. Tunggu tahun 2029 tiba ya, Sayang.</p>
+                        </div>
+                        <span class="lock-pill">TERKUNCI</span>
+                    </div>
+                    <div class="ending-row locked">
+                        <div>
+                            <h4>&#128274; Kenangan Tahun 2030</h4>
+                            <p>Masih terkunci. Tunggu tahun 2030 tiba ya, Sayang.</p>
+                        </div>
+                        <span class="lock-pill">TERKUNCI</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -359,6 +408,27 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
                 <canvas id="photostrip-canvas" width="180" height="440"></canvas>
             </div>
         </div>
+    </div>
+
+    <!-- NIGHT FIREWORKS CUTSCENE (MOVIE ENDING CREDITS: 2026 -> 2027) -->
+    <div id="fireworks-cutscene" class="fireworks-overlay hidden">
+        <main class="fireworks-stage">
+            <canvas id="fireworks-canvas" role="img" aria-label="2027: pasangan duduk di bangku melihat kembang api"></canvas>
+            <div id="credits-viewport" class="credits-viewport">
+                <div id="credits-scroll" class="credits-scroll">
+                    <div class="credit-title">TAMAN KECIL &bull; REKAP 2026</div>
+                    <div class="credit-line">Dibintangi oleh<br><strong>Flowee &amp; Abun</strong></div>
+                    <div class="credit-line">Kenangan<br><strong>2025 &ndash; 2026</strong></div>
+                    <div class="credit-line">Musik<br><strong>Bimbang (Fingerstyle Cover)</strong></div>
+                    <div class="credit-line">Terima kasih telah bertahan, bertumbuh, dan menjaga harapan kita tetap menyala.</div>
+                    <div class="credit-line">Sampai bertemu di Rumah 2027, Sayang.</div>
+                    <div class="credit-end">I Love You, Flowee. &hearts;</div>
+                </div>
+            </div>
+            <p class="fw-see">Sampai bertemu di Rumah 2027, Sayang.</p>
+            <p class="fw-love">I Love You, Flowee. &hearts;</p>
+            <button id="btn-close-cutscene" class="fw-next-btn">Lanjut Jalan-Jalan &rarr;</button>
+        </main>
     </div>
 
     <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>

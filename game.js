@@ -26,11 +26,14 @@ ALBUM_2026_FULL[27] = { id: 28, img: "galeri/foto28.jpg", title: "30 Okt • Tam
 ALBUM_2026_FULL[28] = { id: 29, img: "galeri/foto29.jpg", title: "PPL-KKN • Semangat!", caption: "cieee yang udah pake ID card PPL-KKN, keren bangettt calon ibu guru hebat! capeknya kalah sama semangatnya sayang, bangga banget akuuu." };
 
 const ALBUM_2025_PHOTOS = [
-    { id: 1, img: "https://flowee2025.vercel.app/galeri/foto1.jpg", title: "2025 • Awal Kita", caption: "Kenangan manis di awal cerita kita tahun 2025." },
-    { id: 2, img: "https://flowee2025.vercel.app/galeri/foto6.jpg", title: "2025 • Our Trip", caption: "Jejak langkah menjelajah tempat baru bersama." },
-    { id: 3, img: "https://flowee2025.vercel.app/galeri/foto11.jpg", title: "2025 • Ponyoo", caption: "Momen lucu yang selalu bikin senyum." },
-    { id: 4, img: "https://flowee2025.vercel.app/galeri/foto16.jpg", title: "2025 • Kulineran", caption: "Momen makan bareng yang selalu seru." },
-    { id: 5, img: "https://flowee2025.vercel.app/galeri/foto26.jpg", title: "2025 • My Luvee", caption: "Potret favorit dari tahun 2025." }
+    { id: 1, img: "https://flowee2025.vercel.app/galeri/foto1.jpg", title: "2025 • Awal Kita", caption: "awalnya malu banget ajak sayang foto, tapi akhirnya mauu ehe." },
+    { id: 2, img: "https://flowee2025.vercel.app/galeri/foto6.jpg", title: "2025 • Menjer", caption: "memandang hamparan air dan rindu di Telaga Menjer." },
+    { id: 3, img: "https://flowee2025.vercel.app/galeri/foto7.jpg", title: "2025 • Di Atas Khayangan", caption: "menemani lembutnya sinar mentari dan udara sejuk bersama sayang." },
+    { id: 4, img: "https://flowee2025.vercel.app/galeri/foto11.jpg", title: "2025 • Ponyoo", caption: "versi agak ngga eling tapi tetep paling lucuuu." },
+    { id: 5, img: "https://flowee2025.vercel.app/galeri/foto16.jpg", title: "2025 • Kulineran", caption: "pasangan yang doyan makan dari 2025 sampai sekarang wkwk." },
+    { id: 6, img: "https://flowee2025.vercel.app/galeri/foto21.jpg", title: "2025 • Outfit Check", caption: "style favorit yang selalu bikin meleleh liat sayang." },
+    { id: 7, img: "https://flowee2025.vercel.app/galeri/foto26.jpg", title: "2025 • Taman Bunga", caption: "bunga di belakang aja malu lihat cantiknya sayang lho." },
+    { id: 8, img: "https://flowee2025.vercel.app/galeri/foto30.jpg", title: "2025 • My Luvee", caption: "binar mata paling teduh yang selalu jadi rumah." }
 ];
 
 // Load custom captions from captions.js or editor-foto.html (localStorage)
@@ -829,6 +832,8 @@ let hasMoney = false;
 let photoboothDone = false;
 const collectedPhotoIds = new Set();
 let hasKey2026 = false;
+let completed2026Mission = false;
+let fireworksCutsceneShown = false;
 let isModalOpen = false;
 let activeInteract = null;
 let animTick = 0;
@@ -1151,12 +1156,17 @@ function exitHouse() {
     currentScene = 'exterior';
     interiorGroup.visible = false;
     exteriorGroup.visible = true;
-    scene.background = new THREE.Color('#a8d5ba');
-    scene.fog = new THREE.Fog('#a8d5ba', 24, 52);
+    scene.background = new THREE.Color('#cbe3be');
+    scene.fog = new THREE.Fog('#cbe3be', 28, 66);
     playerSprite.position.set(h.doorX, 0.95, h.doorZ + 0.9);
     btnSceneExit.classList.add('hidden');
     updateQuestUI();
     saveGameState();
+
+    if (h.year === 2026 && completed2026Mission && !fireworksCutsceneShown) {
+        fireworksCutsceneShown = true;
+        startFireworksCutscene();
+    }
 }
 
 function openVideoModal(year) {
@@ -1358,6 +1368,7 @@ function triggerInteraction() {
 
         case 'abun':
             if (!abunVoicePlayedThisVisit && abunVoiceAudio.paused) playAbunVoice(activeHouseYear);
+            if (activeHouseYear === 2026) completed2026Mission = true;
             document.getElementById('dialog-speaker').textContent = 'Abun';
             document.getElementById('dialog-text').textContent = activeHouseYear === 2025
                 ? 'Ini kenangan kita di tahun 2025, Sayang. Yuk dengerin suara Abun dan lihat lagi video rekap 2025!'
@@ -1598,9 +1609,18 @@ window.addEventListener('resize', updateCameraFov);
 // =========================================================
 // HUB MODAL (SURAT, ALBUM, MUSIK, CATATAN)
 // =========================================================
+let selectedAlbumYear = 2026;
+
 function renderAlbum(selectedIndex = 0) {
-    const is2025 = activeHouseYear === 2025;
-    const isFull2026 = hasKey2026 && currentScene === 'interior' && activeHouseYear === 2026;
+    const is2025 = selectedAlbumYear === 2025;
+    const btn25 = document.getElementById('btn-album-2025');
+    const btn26 = document.getElementById('btn-album-2026');
+    if (btn25 && btn26) {
+        btn25.classList.toggle('active-year', is2025);
+        btn26.classList.toggle('active-year', !is2025);
+    }
+
+    const isFull2026 = hasKey2026 || (window.CUSTOM_CAPTIONS && Array.isArray(window.CUSTOM_CAPTIONS.album));
     const list = is2025 ? ALBUM_2025_PHOTOS : (isFull2026 ? ALBUM_2026_FULL : PHOTO_QUEST_ITEMS);
     const item = list[selectedIndex] || list[0];
     const unlocked = is2025 || isFull2026 || collectedPhotoIds.has(item.id);
@@ -1668,6 +1688,7 @@ function renderVnDataset() {
 
 function openHubModal(defaultTab = 'album') {
     isModalOpen = true;
+    selectedAlbumYear = (currentScene === 'interior' && activeHouseYear === 2025) ? 2025 : 2026;
     document.getElementById('hub-letter-copy').textContent = document.getElementById('main-letter-text').textContent;
     renderAlbum(0);
     renderVnDataset();
@@ -2296,6 +2317,399 @@ document.getElementById('btn-title-music').addEventListener('click', () => {
     const wasPlaying = musicEnabled || (bgMusic && !bgMusic.paused);
     titleMusicUserOff = wasPlaying;
     toggleMusic();
+});
+
+// =========================================================
+// NIGHT FIREWORKS CUTSCENE (ABUN & FLOWEE: 2026 -> 2027)
+// =========================================================
+let fwRaf = null;
+
+function createAbunBackTexture() {
+    return makePixelTexture(28, 36, (ctx) => {
+        ctx.fillStyle = '#2c221e';
+        ctx.fillRect(8, 2, 12, 12);
+        ctx.fillStyle = '#ffe0c8';
+        ctx.fillRect(9, 13, 10, 3);
+        ctx.fillStyle = '#4a6b5d';
+        ctx.fillRect(7, 16, 14, 11);
+        ctx.fillStyle = '#3b574b';
+        ctx.fillRect(8, 17, 12, 4);
+        ctx.fillStyle = '#36454f';
+        ctx.fillRect(8, 27, 12, 4);
+    });
+}
+
+let noiseBuffer = null;
+function getNoiseBuffer() {
+    if (noiseBuffer || !audioCtx) return noiseBuffer;
+    const len = audioCtx.sampleRate * 1.2;
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+    }
+    noiseBuffer = buf;
+    return buf;
+}
+
+function sfxFireworkBloom() {
+    if (!sfxEnabled) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const buf = getNoiseBuffer();
+
+    // 1. Sub-bass firework thump
+    const sub = audioCtx.createOscillator();
+    const subGain = audioCtx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(125, now);
+    sub.frequency.exponentialRampToValueAtTime(30, now + 0.45);
+    subGain.gain.setValueAtTime(0.45, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    sub.connect(subGain);
+    subGain.connect(audioCtx.destination);
+    sub.start(now);
+    sub.stop(now + 0.5);
+
+    // 2. Main firework burst (lowpass-filtered noise sweep)
+    if (buf) {
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + 0.85);
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.55, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(now);
+        noise.stop(now + 0.92);
+
+        // 3. Sparkling crackle pops after bloom
+        for (let i = 0; i < 7; i++) {
+            const delay = 0.14 + Math.random() * 0.55;
+            const pop = audioCtx.createBufferSource();
+            pop.buffer = buf;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(2600 + Math.random() * 3200, now + delay);
+            bp.Q.value = 2.5;
+            const pGain = audioCtx.createGain();
+            pGain.gain.setValueAtTime(0.22, now + delay);
+            pGain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.045);
+            pop.connect(bp);
+            bp.connect(pGain);
+            pGain.connect(audioCtx.destination);
+            pop.start(now + delay, Math.random() * 0.5, 0.05);
+        }
+    }
+}
+
+const CowoSprite = (() => {
+    const W = 72, H = 64;
+    const C = {
+        line: '#1a1420',
+        hair: '#3b2521', hairHi: '#5e3b2e', hairLo: '#271817',
+        skin: '#d99a78',
+        hood: '#2f5a4c', hoodHi: '#477a64', hoodLo: '#203f39',
+        pants: '#2b2c44', pantsLo: '#1e1f33',
+        shoe: '#4a3430'
+    };
+    const ellipse = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+    const poly = pts => (x, y) => {
+        let inside = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            const [xi, yi] = pts[i], [xj, yj] = pts[j];
+            if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+        return inside;
+    };
+    function build(breath) {
+        const g = Array.from({ length: H }, () => Array(W).fill(null));
+        function part(shape, color, dy = 0, outline = true) {
+            const hit = (x, y) => shape(x + 0.5, y - dy + 0.5);
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                if (hit(x, y)) g[y][x] = color;
+                else if (outline && (hit(x - 1, y) || hit(x + 1, y) || hit(x, y - 1) || hit(x, y + 1))) g[y][x] = C.line;
+            }
+        }
+        const b = breath;
+        part(poly([[32,48],[43,48],[42,59],[34,59]]), C.pants);
+        part(poly([[45,48],[56,48],[55,59],[47,59]]), C.pants);
+        part(ellipse(37.5, 60, 5, 2.8), C.shoe);
+        part(ellipse(51.5, 60, 5, 2.8), C.shoe);
+        part(poly([[31,45],[57,45],[58,52],[30,52]]), C.pantsLo);
+        part(poly([[34,27],[41,25],[50,25],[58,29],[61,37],[58,49],[31,49],[29,37]]), C.hood, b);
+        part(poly([[55,31],[60,37],[57,47],[53,47],[55,39]]), C.hoodLo, b, false);
+        part(poly([[31,45],[58,45],[58,49],[31,49]]), C.hoodLo, b, false);
+        part(poly([[44,36],[45,36],[45,45],[44,45]]), C.hoodLo, b, false);
+        part(poly([[55,29],[61,33],[64,43],[60,47],[56,45],[55,36]]), C.hood, b);
+        // lengan kiri (diam di samping, tidak merangkul)
+        part(poly([[33,29],[27,33],[24,43],[28,47],[32,45],[33,36]]), C.hood, b);
+        part(poly([[27,33],[25,42],[28,46],[31,45],[30,36]]), C.hoodLo, b, false);
+        part(ellipse(45, 28, 10, 6), C.hoodHi, b);
+        part(ellipse(45.5, 29.5, 8, 4), C.hood, b, false);
+        part(poly([[40,20],[48,21],[48,26],[40,26]]), C.skin, b);
+        part(ellipse(53, 17, 2.4, 3.2), C.skin, b);
+        part(poly([[34,8],[36,2],[40,4],[44,1],[47,4],[52,4],[51,10],[42,8]]), C.hair, b);
+        part(ellipse(42, 14, 11.5, 11), C.hair, b);
+        part(poly([[31,14],[29,19],[35,21]]), C.hair, b, false);
+        part(poly([[42,22],[45,27],[47,22],[50,24],[52,19],[46,20]]), C.hair, b, false);
+        part(poly([[35,9],[39,5],[44,4],[41,7],[37,10],[34,15]]), C.hairHi, b, false);
+        part(poly([[43,7],[48,6],[50,9],[46,8]]), C.hairHi, b, false);
+        part(poly([[52,9],[53,16],[50,21],[45,23],[49,18]]), C.hairLo, b, false);
+        return g;
+    }
+    const frames = [build(0), build(1)];
+    function draw(ctx, x = 0, y = 0, scale = 1, time = 0) {
+        const frame = frames[Math.abs(Math.floor(Math.max(0, time) / 900)) % 2];
+        for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+            if (!frame[r][c]) continue;
+            ctx.fillStyle = frame[r][c];
+            ctx.fillRect(x + c * scale, y + r * scale, scale, scale);
+        }
+    }
+    return { width: W, height: H, draw };
+})();
+
+function startFireworksCutscene() {
+    isModalOpen = true;
+    const overlay = document.getElementById('fireworks-cutscene');
+    const cv = document.getElementById('fireworks-canvas');
+    const ctx = cv.getContext('2d');
+    const W = 475, H = 235;
+    cv.width = W;
+    cv.height = H;
+
+    overlay.classList.remove('hidden');
+    startHouseBgm();
+
+    const creditsScroll = document.getElementById('credits-scroll');
+    if (creditsScroll) {
+        creditsScroll.style.animation = 'none';
+        void creditsScroll.offsetWidth;
+        creditsScroll.style.animation = '';
+    }
+
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const R = (x, y, w, h, c, a = 1) => {
+        ctx.globalAlpha = Math.max(0, a);
+        ctx.fillStyle = c;
+        ctx.fillRect(Math.round(x), Math.round(y), w, h);
+        ctx.globalAlpha = 1;
+    };
+    const E = (cx, cy, rx, ry, c, a) => {
+        for (let y = -ry; y <= ry; y++) {
+            const w = Math.round(rx * Math.sqrt(1 - (y / (ry + 0.5)) ** 2));
+            R(cx - w, cy + y, w * 2 + 1, 1, c, a);
+        }
+    };
+
+    const stars = Array.from({ length: 230 }, () => [rnd() * W, rnd() * 180, rnd() * 6]);
+    const city = Array.from({ length: 110 }, () => {
+        const x = rnd() < 0.6 ? rnd() * 175 : 320 + rnd() * 155;
+        return [x, 201 + rnd() * 14];
+    });
+    const flowers = Array.from({ length: 70 }, () => [
+        140 + rnd() * 200,
+        214 + rnd() * 19,
+        ['#f2a0c0', '#fff1c9', '#b99cf0'][rnd() * 3 | 0]
+    ]);
+    const puffs = [
+        [380, 86, 20, 9], [405, 76, 18, 13], [428, 88, 28, 10], [455, 82, 22, 12], [360, 91, 16, 4],
+        [20, 170, 24, 15], [48, 182, 30, 9], [440, 165, 22, 18], [415, 180, 34, 9], [468, 178, 20, 14]
+    ];
+    const fw = [
+        [95, 75, 48, '#ff8fc0'], [57, 121, 28, '#f27ab8'], [130, 111, 27, '#ffd08a'],
+        [55, 37, 18, '#e9a3d8'], [137, 29, 17, '#ffc0a0']
+    ];
+    const meteors = [[325, 37], [285, 147], [390, 132], [190, 17]];
+    const digits = {
+        2: ['11110', '00011', '00011', '01110', '11000', '11000', '11111'],
+        0: ['01110', '11011', '11011', '11011', '11011', '11011', '01110'],
+        7: ['11111', '00011', '00110', '00110', '01100', '01100', '01100']
+    };
+
+    function title(t) {
+        [...'2027'].forEach((d, i) => digits[d].forEach((row, r) => [...row].forEach((v, c) => {
+            if (v !== '1') return;
+            const x = 173 + i * 32 + c * 5, y = 26 + r * 4;
+            R(x - 2, y - 2, 9, 8, '#ff7fa8', 0.12);
+            R(x + 1, y + 2, 5, 4, '#8d3b62');
+            R(x, y, 5, 4, ['#fff0c4', '#ffe0b0', '#ffc7a6', '#ffadab', '#ff98ae', '#ff85ae', '#f4739f'][r]);
+        })));
+        [[176, 26], [292, 24]].forEach(([x, y], i) => {
+            const a = 0.5 + 0.5 * Math.sin(t / 300 + i * 2);
+            R(x - 3, y, 7, 1, '#fff', a);
+            R(x, y - 3, 1, 7, '#fff', a);
+        });
+    }
+
+    function heart(x, y, c) {
+        ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'].forEach((r, j) =>
+            [...r].forEach((v, i) => v === '1' && R(x + i * 2, y + j * 2, 2, 2, c))
+        );
+    }
+
+    function girl(b) {
+        const o = '#1a1420', gx = -18;
+        E(225 + gx, 205, 5, 4, o); E(236 + gx, 205, 5, 4, o);
+        E(225 + gx, 205, 4, 3, '#b9789c'); E(236 + gx, 205, 4, 3, '#b9789c');
+        R(220 + gx, 192, 21, 11, '#3a3152');
+        E(230 + gx, 187 + b, 13, 13, o); E(230 + gx, 187 + b, 12, 12, '#d9759a');
+        R(220 + gx, 192 + b, 21, 5, '#b85a80');
+        // Hijab pink Flowee (tampak belakang, menutup kepala sampai bahu)
+        E(231 + gx, 168 + b, 13, 13, o);
+        E(231 + gx, 168 + b, 12, 12, '#f48fb1');
+        R(219 + gx, 172 + b, 24, 13, '#f48fb1');
+        R(220 + gx, 182 + b, 22, 4, '#d9759a');
+        E(228 + gx, 161 + b, 7, 3, '#ffb6ce');
+        R(222 + gx, 177 + b, 18, 2, '#e27fa3');
+    }
+
+    function bench() {
+        const o = '#24161a';
+        [194, 280].forEach(x => { R(x - 1, 187, 6, 35, o); R(x, 188, 4, 33, '#6e432c'); });
+        [[190, 6], [199, 6], [209, 7]].forEach(([y, h]) => {
+            R(188, y - 1, 102, h + 2, o);
+            R(189, y, 100, h, '#8a5636');
+            R(189, y, 100, 2, '#b0764a');
+        });
+    }
+
+    let lastFwSound = -1;
+    function frame(t) {
+        ['#10112b', '#151534', '#1b1a3f', '#221f4b', '#2b2557', '#362b61', '#443368', '#564071']
+            .forEach((c, i) => R(0, i * 27, W, 27, c));
+        seed = 99;
+        for (let i = 0; i < 500; i++) {
+            const u = rnd();
+            E(210 + u * 265, 185 - u * 150 + (rnd() - 0.5) * 50, (3 + rnd() * 5) | 0, 2, '#8d5fb0', 0.035);
+        }
+        stars.forEach(([x, y, p], i) => {
+            const a = 0.35 + 0.6 * Math.abs(Math.sin(t / 900 + p));
+            R(x, y, 1, 1, '#fff', a);
+            if (i % 23 < 1) { R(x - 2, y, 5, 1, '#ffe9b0', a); R(x, y - 2, 1, 5, '#ffe9b0', a); }
+        });
+        [[411, 22], [428, 30], [419, 43], [402, 33]].forEach(([x, y], i, a) => {
+            const [n, m] = a[(i + 1) % 4];
+            for (let k = 0; k < 20; k++) R(x + (n - x) * k / 20, y + (m - y) * k / 20, 1, 1, '#cfd8ff', 0.35);
+            R(x - 1, y - 1, 2, 2, '#fff');
+        });
+        E(378, 51, 19, 19, '#ffd98a', 0.08);
+        for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++) {
+            if (x * x + y * y <= 144 && (x - 6) ** 2 + (y + 4) ** 2 > 110) {
+                R(378 + x, 51 + y, 1, 1, x < -7 ? '#ffd57a' : '#ffeeb5');
+            }
+        }
+        meteors.forEach(([x, y], i) => {
+            const d = (t / 60 + i * 9) % 20;
+            for (let k = 0; k < 30; k++) R(x + k - d, y - k * 0.55 + d * 0.55, 2, 1, i === 2 ? '#ff9f8a' : '#9fb8ff', 1 - k / 30);
+            R(x - d - 1, y + d * 0.55 - 1, 3, 3, '#fff');
+        });
+        puffs.forEach(([x, y, rx, ry]) => {
+            E(x, y, rx, ry, '#5d4c80', 0.75);
+            E(x - 2, y - 2, rx - 5, Math.max(2, ry - 4), '#7a6598', 0.5);
+        });
+        fw.forEach(([x, y, r, c], i) => {
+            const p = ((t / 2800) + i * 0.23) % 1;
+            const g = Math.min(1, 0.45 + p * 1.3);
+            const a = p < 0.65 ? 1 : (1 - p) / 0.35;
+            E(x, y, (r / 2) | 0, (r / 2) | 0, c, 0.07 * a);
+            for (let n = 0; n < 34; n++) {
+                const q = n * Math.PI / 17, L = r * (n % 2 ? 1 : 0.72);
+                for (let k = 0.25; k <= g; k += 0.07) {
+                    R(x + Math.cos(q) * L * k, y + Math.sin(q) * L * k + k * k * 6 * p, 1, 1, k > g - 0.12 ? '#fff3d0' : c, a * (0.3 + k * 0.7));
+                }
+            }
+        });
+        const fwCycle = Math.floor(t / 2800);
+        if (fwCycle !== lastFwSound) {
+            lastFwSound = fwCycle;
+            sfxFireworkBloom();
+        }
+        [[70, 188, 0.1], [105, 186, 0.3], [125, 183, -0.2]].forEach(([x, y, s]) => {
+            for (let k = 0; k < 30; k++) R(x + k * s * 1.5, y - k, 1, 1, '#ffb3c8', k / 34);
+        });
+        heart(50, 33, '#ff8fb4');
+        for (let x = 0; x < W; x++) {
+            const a = 196 + Math.sin(x / 37) * 5 + Math.sin(x / 13) * 2;
+            R(x, a, 1, H - a, '#2b2a57');
+            const b = 208 + Math.sin(x / 51 + 2) * 4;
+            R(x, b, 1, H - b, '#1c1d40');
+        }
+        city.forEach(([x, y], i) => R(x, y, 1, 1, '#ffca7a', 0.4 + 0.5 * Math.abs(Math.sin(t / 700 + i))));
+        for (let x = 110; x < 370; x++) {
+            const y = 236 - 24 * Math.max(0, 1 - ((x - 240) / 130) ** 2);
+            R(x, y, 1, H - y, '#263f3a');
+            R(x, y - (x * 7 % 4), 1, 3, '#4c7450');
+        }
+        flowers.forEach(([x, y, c]) => {
+            if (y > 236 - 20 * Math.max(0, 1 - ((x - 240) / 130) ** 2)) {
+                R(x - 1, y, 3, 1, c);
+                R(x, y - 1, 1, 3, c);
+            }
+        });
+        const b = Math.floor(t / 900) % 2;
+        girl(b);
+        CowoSprite.draw(ctx, 222, 150, 1, t);
+        bench();
+        E(299, 208, 17, 15, '#ffb858', 0.12);
+        E(299, 210, 10, 9, '#ffc868', 0.2);
+        R(294, 200, 11, 19, '#3a2620');
+        R(296, 203, 7, 12, '#ffcf6b');
+        R(298, 206, 3, 7, '#fff4c2');
+        R(292, 199, 15, 3, '#8a5a38');
+        R(293, 218, 13, 3, '#8a5a38');
+        R(296, 195, 7, 2, '#8a5a38');
+        R(296, 196, 1, 3, '#8a5a38');
+        R(302, 196, 1, 3, '#8a5a38');
+        [[181, 204], [300, 185], [188, 184], [315, 205], [268, 178]].forEach(([x, y], i) => {
+            const dx = Math.sin(t / 800 + i) * 4, dy = Math.cos(t / 650 + i * 2) * 3;
+            E(x + dx, y + dy, 2, 2, '#d8ff8a', 0.15);
+            R(x + dx, y + dy, 1, 1, '#f3ffb0');
+        });
+        heart(229, 143 + Math.round(Math.sin(t / 450) * 2), '#ff7fa3');
+        title(t);
+    }
+
+    const startTime = performance.now();
+    cancelAnimationFrame(fwRaf);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        frame(1400);
+    } else {
+        (function loop(now) {
+            frame(Math.max(0, now - startTime));
+            fwRaf = requestAnimationFrame(loop);
+        })(startTime);
+    }
+}
+
+document.getElementById('btn-album-2025').addEventListener('click', () => {
+    selectedAlbumYear = 2025;
+    renderAlbum(0);
+});
+
+document.getElementById('btn-album-2026').addEventListener('click', () => {
+    selectedAlbumYear = 2026;
+    renderAlbum(0);
+});
+
+document.getElementById('btn-play-ending-from-hub').addEventListener('click', () => {
+    document.getElementById('hub-modal').classList.add('hidden');
+    startFireworksCutscene();
+});
+
+document.getElementById('btn-close-cutscene').addEventListener('click', () => {
+    cancelAnimationFrame(fwRaf);
+    stopHouseBgm();
+    document.getElementById('fireworks-cutscene').classList.add('hidden');
+    isModalOpen = false;
 });
 
 document.getElementById('btn-mobile-hud-toggle').addEventListener('click', () => {

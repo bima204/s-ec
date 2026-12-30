@@ -1033,11 +1033,59 @@ body {
 }
 
 @media (max-width: 768px) {
-    #hud { flex-direction: column; align-items: stretch; }
-    .hud-right-col { align-items: flex-end; }
-    .hud-right { justify-content: flex-end; flex-wrap: wrap; }
-    .quest-toast { max-width: 100%; }
+    #hud {
+        top: 6px;
+        left: 6px;
+        right: 6px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+    }
+    .hud-left-col { gap: 4px; }
+    .quest-toast { max-width: 100%; padding: 6px 10px; gap: 8px; }
+    .quest-icon-box { width: 24px; height: 24px; font-size: 0.8rem; }
+    .quest-label { font-size: 0.42rem; margin-bottom: 2px; }
+    .quest-text { font-size: 0.72rem; }
+
+    .inv-bar { gap: 4px; }
+    .inv-pill { font-size: 0.4rem; padding: 4px 6px; }
+
+    .hud-right-col {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .hud-right {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .hud-sq-btn {
+        font-size: 0.44rem;
+        padding: 6px 8px;
+    }
+    .minimap-box { padding: 2px; flex-shrink: 0; }
+    #minimap-canvas { width: 78px; height: 66px; }
+
+    #mobile-controls { bottom: 12px; left: 12px; right: 12px; }
+    .dpad { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); gap: 3px; }
+    .dpad-btn { font-size: 0.85rem; }
+    .action-btn { width: 56px; height: 56px; font-size: 0.5rem; }
+
+    #interact-prompt {
+        bottom: 144px;
+        font-size: 0.46rem;
+        padding: 7px 12px;
+        max-width: 92vw;
+        white-space: normal;
+        text-align: center;
+    }
+
+    #dialog-box { bottom: 12px; padding: 10px 12px; gap: 10px; }
+    .dialog-portrait { width: 48px; height: 48px; }
+    .dialog-text { font-size: 0.84rem; margin-bottom: 6px; }
+
     .hub-menu-grid { grid-template-columns: repeat(2, 1fr); }
     #photostrip-canvas { width: 140px; height: auto; }
-    #minimap-canvas { width: 104px; height: 88px; }
 }

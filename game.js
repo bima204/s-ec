@@ -73,7 +73,7 @@ Abun bangga banget sama sayang. Mungkin nggak semua hari di tahun 2026 terasa mu
 
 Terima kasih sudah tetap bertahan, bertumbuh, dan menjadi Flowee yang selalu membawa hangat ke mana pun sayang melangkah. Di mata Abun, setiap tawa lepas sayang di tepi telaga, setiap pose gemas di depan bunga-bunga, sampai wajah lelah sepulang aktivitas adalah hal-hal paling berharga yang nggak akan pernah terganti.
 
-Selamat ulang tahun dan selamat merayakan akhir tahun 2026, Sayang. Semoga di rumah-rumah tahun berikutnya, dari 2027, 2028, 2029, hingga 2030 nanti, kita masih terus berjalan beriringan, menua dengan penuh syukur, dan mengisi setiap ruangan dengan lebih banyak tawa.
+Selamat ulang tahun untuk 6 Desember kemarin dan selamat merayakan akhir tahun 2026, Sayang. Semoga di rumah-rumah tahun berikutnya, dari 2027, 2028, 2029, hingga 2030 nanti, kita masih terus berjalan beriringan, menua dengan penuh syukur, dan mengisi setiap ruangan dengan lebih banyak tawa.
 
 Peluk hangat dari Abun. Sekarang, tiup lilin kue ultahnya dulu ya, lalu tonton video rekap 2026 kita!`
 };

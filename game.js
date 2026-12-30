@@ -832,6 +832,27 @@ const questTextEl = document.getElementById('quest-text');
 const interactPrompt = document.getElementById('interact-prompt');
 const btnSceneExit = document.getElementById('btn-scene-exit');
 const bgMusic = document.getElementById('bg-music');
+const abunVoiceAudio = new Audio();
+
+function playAbunVoice(year) {
+    const src = year === 2025 ? 'audio/2025.aac' : 'audio/2026.aac';
+    stopCozyBGM();
+    if (bgMusic && !bgMusic.paused) bgMusic.pause();
+    updateAudioButtons();
+
+    abunVoiceAudio.pause();
+    abunVoiceAudio.src = src;
+    abunVoiceAudio.currentTime = 0;
+    abunVoiceAudio.volume = 1.0;
+    abunVoiceAudio.play().catch(() => {});
+}
+
+function stopAbunVoice() {
+    if (!abunVoiceAudio.paused) {
+        abunVoiceAudio.pause();
+        abunVoiceAudio.currentTime = 0;
+    }
+}
 
 function updateQuestUI() {
     if (questPhase === 0) {
@@ -954,6 +975,7 @@ function enterHouse(year) {
 
 function exitHouse() {
     sfxStep();
+    stopAbunVoice();
     const h = YEAR_HOUSES.find(y => y.year === activeHouseYear) || YEAR_HOUSES[1];
     currentScene = 'exterior';
     interiorGroup.visible = false;
@@ -972,7 +994,8 @@ function openVideoModal(year) {
     document.getElementById('video-modal-title').textContent = `Kenangan Tahun ${year}`;
     document.getElementById('video-fallback-name').textContent = filename;
 
-    // Pause BGM saat video diputar agar suaranya tidak tabrakan
+    // Pause BGM & suara Abun saat video diputar agar suaranya tidak tabrakan
+    stopAbunVoice();
     stopCozyBGM();
     if (bgMusic && !bgMusic.paused) bgMusic.pause();
     updateAudioButtons();
@@ -1157,10 +1180,11 @@ function triggerInteraction() {
             break;
 
         case 'abun':
+            playAbunVoice(activeHouseYear);
             document.getElementById('dialog-speaker').textContent = 'Abun';
             document.getElementById('dialog-text').textContent = activeHouseYear === 2025
-                ? 'Ini kenangan kita di tahun 2025, Sayang. Yuk lihat lagi video rekap 2025!'
-                : 'Akhirnya sayang sampai juga! Abun sudah siapin surat, kue ultah, dan video rekap 2026 buat sayang!';
+                ? 'Ini kenangan kita di tahun 2025, Sayang. Yuk dengerin suara Abun dan lihat lagi video rekap 2025!'
+                : 'Akhirnya sayang sampai juga! Abun sudah siapin suara, surat, kue ultah, dan video rekap 2026 buat sayang!';
             dialogBox.classList.remove('hidden');
             break;
 
@@ -1807,6 +1831,10 @@ document.querySelectorAll('[data-close]').forEach(btn => {
 document.getElementById('clue-ok').addEventListener('click', () => {
     document.getElementById('clue-modal').classList.add('hidden');
     isModalOpen = false;
+});
+
+document.getElementById('btn-play-abun-voice').addEventListener('click', () => {
+    playAbunVoice(activeHouseYear);
 });
 
 document.getElementById('btn-to-wish').addEventListener('click', () => {

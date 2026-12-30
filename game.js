@@ -839,7 +839,7 @@ let activeInteract = null;
 let animTick = 0;
 
 const keys = {};
-const mobileDir = { up: false, down: false, left: false, right: false };
+const analogVec = { x: 0, y: 0 };
 
 const questTextEl = document.getElementById('quest-text');
 const interactPrompt = document.getElementById('interact-prompt');
@@ -1409,12 +1409,12 @@ function canMoveInterior(nx, nz) {
 function updatePlayer() {
     if (!gameStarted || isModalOpen || !document.getElementById('dialog-box').classList.contains('hidden')) return;
 
-    let dx = 0;
-    let dz = 0;
-    if (keys['ArrowUp'] || keys['KeyW'] || mobileDir.up) dz -= 1;
-    if (keys['ArrowDown'] || keys['KeyS'] || mobileDir.down) dz += 1;
-    if (keys['ArrowLeft'] || keys['KeyA'] || mobileDir.left) dx -= 1;
-    if (keys['ArrowRight'] || keys['KeyD'] || mobileDir.right) dx += 1;
+    let dx = analogVec.x;
+    let dz = analogVec.y;
+    if (keys['ArrowUp'] || keys['KeyW']) dz -= 1;
+    if (keys['ArrowDown'] || keys['KeyS']) dz += 1;
+    if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+    if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
 
     if (dx !== 0 || dz !== 0) {
         if (Math.abs(dx) > Math.abs(dz)) {
@@ -1424,9 +1424,10 @@ function updatePlayer() {
         }
 
         const len = Math.hypot(dx, dz);
+        const mag = Math.min(1, len);
         const speed = 0.09;
-        const stepX = (dx / len) * speed;
-        const stepZ = (dz / len) * speed;
+        const stepX = (dx / len) * speed * mag;
+        const stepZ = (dz / len) * speed * mag;
 
         const curX = playerSprite.position.x;
         const curZ = playerSprite.position.z;
@@ -2755,12 +2756,62 @@ window.addEventListener('keyup', (e) => {
     keys[e.code] = false;
 });
 
-document.querySelectorAll('.dpad-btn').forEach(btn => {
-    const dir = btn.dataset.dir;
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); mobileDir[dir] = true; });
-    btn.addEventListener('pointerup', () => { mobileDir[dir] = false; });
-    btn.addEventListener('pointerleave', () => { mobileDir[dir] = false; });
-    btn.addEventListener('pointercancel', () => { mobileDir[dir] = false; });
-});
+const analogBase = document.getElementById('analog-base');
+const analogStick = document.getElementById('analog-stick');
+let analogPointerId = null;
 
-document.getElementById('btn-mobile-action').addEventListener('click', triggerInteraction);
+function updateAnalog(clientX, clientY) {
+    const rect = analogBase.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxDist = rect.width * 0.34;
+    let ox = clientX - cx;
+    let oy = clientY - cy;
+    const dist = Math.hypot(ox, oy);
+    if (dist > maxDist) {
+        ox = (ox / dist) * maxDist;
+        oy = (oy / dist) * maxDist;
+    }
+    analogStick.style.transform = `translate(${ox}px, ${oy}px)`;
+    const norm = Math.min(1, dist / maxDist);
+    if (norm < 0.14) {
+        analogVec.x = 0;
+        analogVec.y = 0;
+    } else {
+        analogVec.x = ox / maxDist;
+        analogVec.y = oy / maxDist;
+    }
+}
+
+function resetAnalog() {
+    analogPointerId = null;
+    analogBase.classList.remove('active');
+    analogStick.style.transform = 'translate(0px, 0px)';
+    analogVec.x = 0;
+    analogVec.y = 0;
+}
+
+if (analogBase) {
+    analogBase.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        analogPointerId = e.pointerId;
+        analogBase.setPointerCapture(e.pointerId);
+        analogBase.classList.add('active');
+        updateAnalog(e.clientX, e.clientY);
+    });
+    analogBase.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== analogPointerId) return;
+        updateAnalog(e.clientX, e.clientY);
+    });
+    analogBase.addEventListener('pointerup', (e) => {
+        if (e.pointerId === analogPointerId) resetAnalog();
+    });
+    analogBase.addEventListener('pointercancel', (e) => {
+        if (e.pointerId === analogPointerId) resetAnalog();
+    });
+}
+
+interactPrompt.addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerInteraction();
+});

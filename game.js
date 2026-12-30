@@ -835,16 +835,19 @@ const bgMusic = document.getElementById('bg-music');
 const abunVoiceAudio = new Audio();
 
 function playAbunVoice(year) {
-    const src = year === 2025 ? 'audio/2025.aac' : 'audio/2026.aac';
+    const src = year === 2025 ? 'audio/2025.mp3' : 'audio/2026.mp3';
     stopCozyBGM();
     if (bgMusic && !bgMusic.paused) bgMusic.pause();
     updateAudioButtons();
 
     abunVoiceAudio.pause();
     abunVoiceAudio.src = src;
+    abunVoiceAudio.load();
     abunVoiceAudio.currentTime = 0;
     abunVoiceAudio.volume = 1.0;
-    abunVoiceAudio.play().catch(() => {});
+    abunVoiceAudio.play().catch((err) => {
+        console.log('Gagal memutar suara Abun:', err);
+    });
 }
 
 function stopAbunVoice() {

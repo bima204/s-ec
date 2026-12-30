@@ -119,23 +119,25 @@
     <div id="toast" class="toast">Tersimpan!</div>
 
     <script>
-        const ALL_FILES = [
-            { img: "galeri/foto22.jpg", title: "20 Jun • Kemeja Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg, manis bangettt bikin meleleh eheee lopp.", inAlbum: true, isQuest: true },
-            { img: "galeri/foto26.jpg", title: "30 Jun • Jalur Hutan", caption: "duduk cantikk di jalur hutan pinus kena cahaya matahari, anggun banget sih sayang pakai rok putih gini, bak bidadari nyasar di hutan mweheh.", inAlbum: true, isQuest: true },
-            { img: "galeri/foto30.jpg", title: "30 Jun • Tepi Telaga", caption: "wkwkwkw ketawa paling lepas di tepi telaga hijau! liat mata kita sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang.", inAlbum: true, isQuest: true },
-            { img: "galeri/foto12.jpg", title: "30 Okt • Taman Bunga", caption: "kerudung pinky ditambah bunga kecil di telinga, idiii lucunaaaa cewe ciapaciiii ini gemes banget asli dah huhuu.", inAlbum: true, isQuest: true },
-            { img: "galeri/foto18.jpg", title: "PPL-KKN • Semangat!", caption: "cieee yang udah pake ID card PPL-KKN, keren bangettt calon ibu guru hebat! capeknya kalah sama semangatnya sayang, bangga banget akuuu.", inAlbum: true, isQuest: true },
-            { img: "galeri/IMG_0425.jpg", title: "03 Sep • Jalan Pagi", caption: "jalan pagi dengan udara sejuk dan langit cerah, tapi tetep sih yang paling bikin adem di hati ya ngeliatin sayang wkwk.", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_0459.jpg", title: "03 Sep • Bougenville", caption: "tuhh liat bunga bougenville di belakang aja minder liat cancinya sayang, pose manis gini bikin aku makin jatuh cinta lhoooo.", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_0475.jpg", title: "03 Sep • Taman Mekar", caption: "senyum ceria sayang di bawah matahari pagi, gemes bangettt.", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_3703.JPG", title: "PPL-KKN • Momen", caption: "satu lagi potret perjuangan sayang di masa PPL-KKN!", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_6818.jpg", title: "20 Jun • Kenangan", caption: "momen hangat di pertengahan tahun bareng sayang.", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_6897.jpg", title: "20 Jun • Siang Cerah", caption: "masih lanjut jalan siang dengan senyum manis sayang.", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_6901.jpg", title: "20 Jun • Santai", caption: "tiap detik bareng sayang selalu terasa ringan.", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_6912.jpg", title: "20 Jun • Penutup", caption: "hari yang manis di bulan Juni 2026.", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_7799.jpg", title: "30 Jun • Alam Teduh", caption: "suasana hutan pinus yang adem dan tenang.", inAlbum: true, isQuest: false },
-            { img: "galeri/IMG_7831.jpg", title: "30 Jun • Tawa Telaga", caption: "salah satu tawa paling tulus di tahun 2026.", inAlbum: true, isQuest: false }
-        ];
+        const meta = {
+            5: "03 Sep 2026", 6: "03 Sep 2026", 7: "03 Sep 2026",
+            11: "05 Des 2025", 12: "05 Des 2025", 13: "05 Des 2025",
+            22: "20 Jun 2026", 23: "20 Jun 2026", 24: "20 Jun 2026", 25: "20 Jun 2026",
+            26: "30 Jun 2026", 27: "30 Jun 2026", 28: "30 Okt 2026", 29: "PPL-KKN 2026",
+            30: "20 Jun 2026", 31: "30 Jun 2026", 32: "30 Jun 2026"
+        };
+        const questNums = [6, 28, 30, 31, 32];
+        const ALL_FILES = Array.from({ length: 32 }, (_, i) => {
+            const n = i + 1;
+            const d = meta[n] || "2026";
+            return {
+                img: `galeri/foto${n}.jpg`,
+                title: `${d} • `,
+                caption: `momen manis sayang di foto #${n} eheee lopp.`,
+                inAlbum: true,
+                isQuest: questNums.includes(n)
+            };
+        });
 
         let photos = ALL_FILES;
         const grid = document.getElementById('photo-grid');

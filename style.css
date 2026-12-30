@@ -1060,41 +1060,63 @@ body {
     background: rgba(29, 23, 20, 0.75);
 }
 
+.mobile-hud-toggle {
+    display: none;
+    pointer-events: auto;
+    flex-shrink: 0;
+}
+
 @media (max-width: 768px) {
     #hud {
-        top: 6px;
-        left: 6px;
-        right: 6px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 5px;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 6px;
     }
-    .hud-left-col { gap: 4px; }
-    .quest-toast { max-width: 100%; padding: 6px 10px; gap: 8px; }
-    .quest-icon-box { width: 24px; height: 24px; font-size: 0.8rem; }
-    .quest-label { font-size: 0.42rem; margin-bottom: 2px; }
-    .quest-text { font-size: 0.72rem; }
+    .hud-left-col { flex: 1; min-width: 0; gap: 4px; }
+    .quest-toast { max-width: 100%; padding: 6px 8px; gap: 6px; }
+    .quest-icon-box { width: 22px; height: 22px; font-size: 0.75rem; }
+    .quest-label { font-size: 0.4rem; margin-bottom: 2px; }
+    .quest-text { font-size: 0.7rem; }
 
     .inv-bar { gap: 4px; }
-    .inv-pill { font-size: 0.4rem; padding: 4px 6px; }
+    .inv-pill { font-size: 0.38rem; padding: 3px 5px; }
+
+    .mobile-hud-toggle {
+        display: block;
+        font-size: 0.78rem;
+        padding: 8px 10px;
+    }
 
     .hud-right-col {
+        display: none;
+        width: 100%;
         flex-direction: row;
         justify-content: space-between;
         align-items: flex-start;
         gap: 6px;
+        background: rgba(253, 246, 227, 0.96);
+        border: 3px solid #4a3525;
+        padding: 8px;
+    }
+    .hud-right-col.open {
+        display: flex;
     }
     .hud-right {
         justify-content: flex-start;
         flex-wrap: wrap;
-        gap: 4px;
+        gap: 5px;
     }
     .hud-sq-btn {
         font-size: 0.44rem;
-        padding: 6px 8px;
+        padding: 7px 9px;
     }
     .minimap-box { padding: 2px; flex-shrink: 0; }
-    #minimap-canvas { width: 78px; height: 66px; }
+    #minimap-canvas { width: 84px; height: 70px; }
 
     #mobile-controls { bottom: 12px; left: 12px; right: 12px; }
     .dpad { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); gap: 3px; }
@@ -1103,9 +1125,9 @@ body {
 
     #interact-prompt {
         bottom: 144px;
-        font-size: 0.46rem;
-        padding: 7px 12px;
-        max-width: 92vw;
+        font-size: 0.48rem;
+        padding: 7px 14px;
+        max-width: 88vw;
         white-space: normal;
         text-align: center;
     }

@@ -135,7 +135,7 @@ function startCozyBGM() {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(note, now);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.055, now + 0.02);
+        gain.gain.linearRampToValueAtTime(0.13, now + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -149,7 +149,7 @@ function startCozyBGM() {
             bOsc.type = 'triangle';
             bOsc.frequency.setValueAtTime(bass, now);
             bGain.gain.setValueAtTime(0.001, now);
-            bGain.gain.linearRampToValueAtTime(0.045, now + 0.05);
+            bGain.gain.linearRampToValueAtTime(0.10, now + 0.05);
             bGain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
             bOsc.connect(bGain);
             bGain.connect(audioCtx.destination);
@@ -168,24 +168,24 @@ function stopCozyBGM() {
     }
 }
 
-const sfxStep = () => playTone(190 + Math.random() * 40, 0.045, 'triangle', 0.03);
+const sfxStep = () => playTone(190 + Math.random() * 40, 0.045, 'triangle', 0.07);
 const sfxOpen = () => {
-    playTone(440, 0.09, 'sine', 0.08, 0);
-    playTone(587.33, 0.14, 'sine', 0.09, 0.06);
+    playTone(440, 0.09, 'sine', 0.16, 0);
+    playTone(587.33, 0.14, 'sine', 0.18, 0.06);
 };
 const sfxChime = () => {
-    playTone(523.25, 0.12, 'triangle', 0.09, 0);
-    playTone(659.25, 0.12, 'triangle', 0.09, 0.08);
-    playTone(783.99, 0.14, 'triangle', 0.1, 0.16);
-    playTone(1046.5, 0.28, 'sine', 0.11, 0.24);
+    playTone(523.25, 0.12, 'triangle', 0.18, 0);
+    playTone(659.25, 0.12, 'triangle', 0.18, 0.08);
+    playTone(783.99, 0.14, 'triangle', 0.2, 0.16);
+    playTone(1046.5, 0.28, 'sine', 0.22, 0.24);
 };
 const sfxLocked = () => {
-    playTone(220, 0.1, 'sawtooth', 0.05, 0);
-    playTone(185, 0.14, 'sawtooth', 0.05, 0.09);
+    playTone(220, 0.1, 'sawtooth', 0.12, 0);
+    playTone(185, 0.14, 'sawtooth', 0.12, 0.09);
 };
 const sfxSnap = () => {
-    playTone(1100, 0.04, 'square', 0.06, 0);
-    playTone(720, 0.07, 'triangle', 0.06, 0.04);
+    playTone(1100, 0.04, 'square', 0.14, 0);
+    playTone(720, 0.07, 'triangle', 0.14, 0.04);
 };
 
 // =========================================================
@@ -923,7 +923,7 @@ const abunVoiceAudio = new Audio();
 abunVoiceAudio.loop = false;
 const houseBgmAudio = new Audio('audio/bimbang.mp3');
 houseBgmAudio.loop = true;
-houseBgmAudio.volume = 0.24;
+houseBgmAudio.volume = 0.42;
 let abunVoicePlayedThisVisit = false;
 
 const ABUN_SUBTITLES = {
@@ -1009,7 +1009,7 @@ function startHouseBgm() {
     stopCozyBGM();
     if (bgMusic && !bgMusic.paused) bgMusic.pause();
     houseBgmAudio.currentTime = 0;
-    houseBgmAudio.volume = 0.24;
+    houseBgmAudio.volume = 0.42;
     houseBgmAudio.play().catch(() => {});
 }
 
@@ -1435,7 +1435,10 @@ function updatePlayer() {
 
     activeInteract = getActiveInteractable();
     if (activeInteract) {
-        interactPrompt.textContent = activeInteract.label;
+        const isTouch = window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches;
+        interactPrompt.textContent = isTouch
+            ? activeInteract.label.replace('Tekan [SPASI]', 'Tap CEK untuk')
+            : activeInteract.label;
         interactPrompt.classList.remove('hidden');
     } else {
         interactPrompt.classList.add('hidden');
@@ -2248,7 +2251,14 @@ document.getElementById('btn-title-music').addEventListener('click', () => {
     toggleMusic();
 });
 
-document.getElementById('btn-hub').addEventListener('click', () => openHubModal('album'));
+document.getElementById('btn-mobile-hud-toggle').addEventListener('click', () => {
+    document.getElementById('hud-right-col').classList.toggle('open');
+});
+
+document.getElementById('btn-hub').addEventListener('click', () => {
+    document.getElementById('hud-right-col').classList.remove('open');
+    openHubModal('album');
+});
 document.getElementById('btn-scene-exit').addEventListener('click', exitHouse);
 document.getElementById('btn-music').addEventListener('click', toggleMusic);
 document.getElementById('btn-sfx').addEventListener('click', toggleSfx);

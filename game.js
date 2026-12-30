@@ -4,11 +4,11 @@
 
 // 1. DATA 5 FOTO MISI UTAMA DI TAMAN
 const PHOTO_QUEST_ITEMS = [
-    { id: 1, img: "galeri/foto30.jpg", title: "20 Jun 2026 • Couple Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg, manis bangettt bikin meleleh eheee lopp.", x: -5.5, z: 4.5 },
-    { id: 2, img: "galeri/foto31.jpg", title: "30 Jun 2026 • Hutan Pinus", caption: "duduk cantikk di jalur hutan pinus kena cahaya matahari, anggun banget sih sayang pakai rok putih gini, bak bidadari nyasar di hutan mweheh.", x: 14.5, z: 6.5 },
-    { id: 3, img: "galeri/foto32.jpg", title: "30 Jun 2026 • Telaga Hijau", caption: "wkwkwkw ketawa paling lepas di tepi telaga hijau! liat mata kita sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang.", x: -14.0, z: 4.0 },
-    { id: 4, img: "galeri/foto6.jpg", title: "03 Sep 2026 • Bougenville", caption: "tuhh liat bunga bougenville di belakang aja minder liat cancinya sayang, pose manis gini bikin aku makin jatuh cinta lhoooo.", x: 9.0, z: -3.5 },
-    { id: 5, img: "galeri/foto28.jpg", title: "30 Okt 2026 • Taman Bunga", caption: "kerudung pinky ditambah bunga kecil di telinga, idiii lucunaaaa cewe ciapaciiii ini gemes banget asli dah huhuu.", x: 2.2, z: 11.0 }
+    { id: 1, img: "galeri/foto30.jpg", title: "20 Jun 2026 • Couple Biru", caption: "couple biru muda nii yeayyy, liat deh senyumnya cayanggg manis bangettt bikin meleleh eheee lopp.", x: -5.5, z: 4.5 },
+    { id: 2, img: "galeri/foto31.jpg", title: "30 Jun 2026 • Hutan Pinus", caption: "tuhhh sayang maaa canciii bangett di tengah hutan gituuu, gimana aku ga was-was aghhh lope uuu.", x: 14.5, z: 6.5 },
+    { id: 3, img: "galeri/foto32.jpg", title: "30 Jun 2026 • Telaga Hijau", caption: "wkwkwkw ketawa paling lepas di tepi telaga! mata sampe sipit gini, bahagia banget asliii kalau lagi bareng sayang.", x: -14.0, z: 4.0 },
+    { id: 4, img: "galeri/foto6.jpg", title: "03 Sep 2026 • Bougenville", caption: "luvee look bunga di belakang aja malu lihat sayang lhooooo, canciii kebangetennn ehe.", x: 9.0, z: -3.5 },
+    { id: 5, img: "galeri/foto28.jpg", title: "30 Okt 2026 • Taman Bunga", caption: "idi idiiiiii awww lucunaaaaaaa cewe ciapaciiii pake bunga di telinga gini gemes poll huhuu.", x: 2.2, z: 11.0 }
 ];
 
 // SEMUA 32 FOTO REKAP 2026 (galeri/foto1.jpg - foto32.jpg)

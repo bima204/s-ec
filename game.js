@@ -1561,9 +1561,17 @@ function animate() {
         });
     }
 
+    const isMobileScreen = window.innerWidth <= 768 || camera.aspect < 1;
+    const camZOffset = currentScene === 'exterior'
+        ? (isMobileScreen ? 12.8 : 7.6)
+        : (isMobileScreen ? 9.2 : 6.4);
+    const camYHeight = currentScene === 'exterior'
+        ? (isMobileScreen ? 10.4 : 6.2)
+        : (isMobileScreen ? 7.8 : 5.2);
+
     const targetCamX = gameStarted ? playerSprite.position.x : -0.8;
-    const targetCamZ = gameStarted ? playerSprite.position.z + (currentScene === 'exterior' ? 7.6 : 6.4) : 4.2;
-    const targetCamY = gameStarted ? (currentScene === 'exterior' ? 6.2 : 5.2) : 4.4;
+    const targetCamZ = gameStarted ? playerSprite.position.z + camZOffset : (isMobileScreen ? 7.2 : 4.2);
+    const targetCamY = gameStarted ? camYHeight : (isMobileScreen ? 6.8 : 4.4);
 
     camera.position.x += (targetCamX - camera.position.x) * 0.08;
     camera.position.z += (targetCamZ - camera.position.z) * 0.08;
@@ -1578,11 +1586,14 @@ function animate() {
 }
 animate();
 
-window.addEventListener('resize', () => {
+function updateCameraFov() {
     camera.aspect = window.innerWidth / window.innerHeight;
+    camera.fov = (window.innerWidth <= 768 || camera.aspect < 1) ? 58 : 46;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
-});
+}
+updateCameraFov();
+window.addEventListener('resize', updateCameraFov);
 
 // =========================================================
 // HUB MODAL (SURAT, ALBUM, MUSIK, CATATAN)

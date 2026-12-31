@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spectator Live — Rekap 2026 (OBS Ready)</title>
+  <title>Spectator Facecam & Navigasi — Rekap 2026 (OBS Ready)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -57,90 +57,121 @@
     button.sec { background: #334155; }
     button.pink { background: #db2777; }
     .stage {
-      position: relative;
       flex: 1;
       display: grid;
-      place-items: center;
+      grid-template-columns: minmax(0, 1.6fr) minmax(290px, 0.85fr);
+      gap: 16px;
+      padding: 16px;
       background: #05070d;
       overflow: hidden;
     }
-    #spec-game-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #000;
-      display: none;
-    }
-    .waiting {
-      position: absolute;
-      text-align: center;
-      color: #94a3b8;
-      font-size: 15px;
-      line-height: 1.6;
-      pointer-events: none;
-    }
-    .cam-pip {
-      position: absolute;
-      width: clamp(190px, 23vw, 340px);
-      aspect-ratio: 4 / 3;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 3px solid #f472b6;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+    .cam-card {
+      position: relative;
       background: #0f172a;
-      z-index: 10;
+      border: 2px solid #f472b6;
+      border-radius: 16px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
     }
-    .cam-pip.br { right: 18px; bottom: 18px; }
-    .cam-pip.bl { left: 18px; bottom: 18px; }
-    .cam-pip.tr { right: 18px; top: 18px; }
-    .cam-pip.tl { left: 18px; top: 18px; }
     #spec-cam-video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       transform: scaleX(-1);
     }
-    .cam-label {
+    .waiting {
       position: absolute;
-      left: 8px;
-      bottom: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.8);
-      color: #fbcfe8;
+      padding: 20px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1.6;
+      pointer-events: none;
     }
-    .state-hud {
+    .cam-tag {
       position: absolute;
-      left: 18px;
-      top: 18px;
-      max-width: min(460px, 60vw);
+      left: 14px;
+      bottom: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fbcfe8;
+      border: 1px solid rgba(244, 114, 182, 0.4);
+    }
+    .nav-panel {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      pointer-events: none;
-      z-index: 9;
+      gap: 12px;
+      overflow-y: auto;
     }
-    .pill {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 7px 12px;
-      border-radius: 10px;
+    .nav-title {
       font-size: 13px;
-      line-height: 1.4;
-      color: #f8fafc;
-      backdrop-filter: blur(6px);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #f9a8d4;
+      text-transform: uppercase;
     }
-    .pill strong { color: #f9a8d4; }
+    .info-box {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .info-box .lbl {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+    .inv-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .inv-chip {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .minimap-wrap {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    #spec-minimap {
+      width: 100%;
+      max-width: 220px;
+      border-radius: 8px;
+      border: 2px solid #475569;
+      image-rendering: pixelated;
+      display: none;
+      margin: 6px auto 0;
+    }
     .obs-hint {
       position: fixed;
       right: 14px;
-      top: 14px;
+      bottom: 10px;
       font-size: 11px;
-      color: rgba(255,255,255,0.45);
+      color: rgba(255,255,255,0.4);
       pointer-events: none;
-      z-index: 15;
+    }
+    @media (max-width: 820px) {
+      .stage { grid-template-columns: 1fr; grid-template-rows: 1.2fr 1fr; }
     }
   </style>
 </head>
@@ -151,25 +182,37 @@
     <button id="btn-watch">Mulai Watch</button>
     <button id="btn-copy-link" class="pink">Copy Link Flowee</button>
     <button id="btn-unmute" class="sec">Aktifkan Suara</button>
-    <button id="btn-corner" class="sec">Posisi Cam: Kanan Bawah</button>
     <button id="btn-obs" class="sec">Mode OBS (Tekan H)</button>
   </div>
 
   <div class="stage">
-    <div id="waiting-msg" class="waiting">
-      Klik <strong>Mulai Watch</strong>, lalu kirim link dari <strong>Copy Link Flowee</strong> ke dia.<br>
-      Begitu dia klik <strong>Mulai Main</strong> &amp; izinkan kamera, gameplay + wajahnya langsung muncul di sini.
-    </div>
-    <img id="spec-game-img" alt="Live Gameplay" />
-
-    <div id="state-hud" class="state-hud"></div>
-
-    <div id="cam-pip" class="cam-pip br">
+    <div class="cam-card">
+      <div id="waiting-msg" class="waiting">
+        Klik <strong>Mulai Watch</strong>, lalu kirim link dari <strong>Copy Link Flowee</strong> ke dia.<br>
+        Wajah + suara dia dan navigasi progresnya akan muncul live di sini.
+      </div>
       <video id="spec-cam-video" autoplay playsinline muted></video>
-      <div class="cam-label">Flowee Cam</div>
+      <div class="cam-tag">Flowee Cam</div>
     </div>
-    <div id="obs-hint" class="obs-hint" style="display:none;">Tekan H untuk tampilkan bar</div>
+
+    <aside class="nav-panel">
+      <div class="nav-title">Navigasi &amp; Progres Flowee</div>
+      <div class="info-box"><span class="lbl">Lokasi Sekarang</span><span id="st-loc">Menunggu koneksi...</span></div>
+      <div class="info-box"><span class="lbl">Misi Aktif</span><span id="st-quest">-</span></div>
+      <div class="inv-row">
+        <div class="inv-chip" id="st-photos">Foto: 0/5</div>
+        <div class="inv-chip" id="st-money">Uang: 0</div>
+        <div class="inv-chip" id="st-key">Kunci: Belum</div>
+      </div>
+      <div class="info-box"><span class="lbl">Sedang Membuka / Aktivitas</span><span id="st-modal">Jalan-jalan di taman</span></div>
+      <div class="info-box" id="box-dialog" style="display:none;"><span class="lbl">Dialog / Suara Abun</span><span id="st-dialog"></span></div>
+      <div class="minimap-wrap">
+        <span class="lbl" style="font-size:11px;color:#94a3b8;font-weight:600;">Posisi di Peta</span>
+        <img id="spec-minimap" alt="Minimap Flowee" />
+      </div>
+    </aside>
   </div>
+  <div id="obs-hint" class="obs-hint" style="display:none;">Tekan H untuk tampilkan bar</div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
@@ -179,22 +222,11 @@
 
     const statusBadge = document.getElementById('status-badge');
     const waitingMsg = document.getElementById('waiting-msg');
-    const gameImg = document.getElementById('spec-game-img');
     const camVid = document.getElementById('spec-cam-video');
-    const stateHud = document.getElementById('state-hud');
-    const camPip = document.getElementById('cam-pip');
     const topbar = document.getElementById('topbar');
     const obsHint = document.getElementById('obs-hint');
 
     let peer = null;
-    let pingTimer = null;
-    const corners = [
-      ['br', 'Kanan Bawah'],
-      ['bl', 'Kiri Bawah'],
-      ['tr', 'Kanan Atas'],
-      ['tl', 'Kiri Atas']
-    ];
-    let cornerIdx = 0;
 
     function getRoom() {
       return (roomInput.value || 'flowee2026').replace(/[^a-zA-Z0-9_-]/g, '') || 'flowee2026';
@@ -202,13 +234,29 @@
 
     function renderState(d) {
       if (!d) return;
-      const lines = [];
-      if (d.quest) lines.push(`<div class="pill"><strong>Misi:</strong> ${d.quest}</div>`);
-      if (d.modal) lines.push(`<div class="pill"><strong>Sedang Buka:</strong> ${d.modal}</div>`);
-      if (d.albumTitle) lines.push(`<div class="pill"><strong>Album:</strong> ${d.albumTitle}</div>`);
-      if (d.dialog) lines.push(`<div class="pill"><strong>Dialog:</strong> ${d.dialog}</div>`);
-      if (d.abun) lines.push(`<div class="pill"><strong>Suara Abun:</strong> ${d.abun}</div>`);
-      stateHud.innerHTML = lines.join('');
+      document.getElementById('st-loc').textContent = d.location || '-';
+      document.getElementById('st-quest').textContent = d.quest || '-';
+      if (d.photos) document.getElementById('st-photos').textContent = d.photos;
+      if (d.money) document.getElementById('st-money').textContent = d.money;
+      if (d.key) document.getElementById('st-key').textContent = d.key;
+      document.getElementById('st-modal').textContent = d.albumTitle ? `${d.modal} (${d.albumTitle})` : (d.modal || 'Jalan-jalan');
+
+      const dlgBox = document.getElementById('box-dialog');
+      const dlgTxt = d.abun || d.dialog;
+      if (dlgTxt) {
+        dlgBox.style.display = 'block';
+        document.getElementById('st-dialog').textContent = dlgTxt;
+      } else {
+        dlgBox.style.display = 'none';
+      }
+
+      const mm = document.getElementById('spec-minimap');
+      if (d.minimap) {
+        mm.style.display = 'block';
+        mm.src = d.minimap;
+      } else {
+        mm.style.display = 'none';
+      }
     }
 
     function startWatch() {
@@ -216,8 +264,6 @@
       const specId = `flowee-spec-${room}`;
 
       if (peer) { try { peer.destroy(); } catch (_) {} }
-      clearInterval(pingTimer);
-
       statusBadge.textContent = 'Menghubungkan...';
       statusBadge.className = 'badge';
 
@@ -239,14 +285,9 @@
 
       peer.on('connection', (conn) => {
         conn.on('data', (msg) => {
-          if (!msg) return;
-          if (msg.type === 'frame' && msg.img) {
-            waitingMsg.style.display = 'none';
+          if (msg && msg.type === 'state') {
             statusBadge.textContent = 'LIVE';
             statusBadge.className = 'badge live';
-            gameImg.style.display = 'block';
-            gameImg.src = msg.img;
-          } else if (msg.type === 'state') {
             renderState(msg.data);
           }
         });
@@ -254,7 +295,7 @@
 
       peer.on('error', (err) => {
         if (err && err.type === 'unavailable-id') {
-          statusBadge.textContent = 'Menunggu sesi lama tutup, coba lagi...';
+          statusBadge.textContent = 'Menunggu sesi lama tutup...';
           setTimeout(startWatch, 2000);
         } else if (err && err.type !== 'peer-unavailable') {
           statusBadge.textContent = `Error: ${err.type}`;
@@ -274,12 +315,6 @@
     document.getElementById('btn-unmute').addEventListener('click', () => {
       camVid.muted = !camVid.muted;
       document.getElementById('btn-unmute').textContent = camVid.muted ? 'Aktifkan Suara' : 'Bisukan Suara';
-    });
-    document.getElementById('btn-corner').addEventListener('click', () => {
-      cornerIdx = (cornerIdx + 1) % corners.length;
-      const [cls, label] = corners[cornerIdx];
-      camPip.className = `cam-pip ${cls}`;
-      document.getElementById('btn-corner').textContent = `Posisi Cam: ${label}`;
     });
     function toggleObsMode() {
       const hidden = topbar.classList.toggle('obs-hidden');

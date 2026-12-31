@@ -1,4 +1,4 @@
-// LIVE SPECTATOR BRIDGE (PLAYER SIDE) — aktif hanya jika URL punya ?live=<room>
+// LIVE SPECTATOR BRIDGE (FACECAM + NAVIGATION PROGRESS) — aktif hanya jika URL punya ?live=<room>
 (() => {
     const params = new URLSearchParams(window.location.search);
     const rawRoom = (params.get('live') || '').trim();
@@ -9,8 +9,7 @@
 
     let peer = null;
     let camStream = null;
-    let mirror = null;
-    let mctx = null;
+    let mediaCall = null;
     let dataConn = null;
     let startedLive = false;
 
@@ -34,35 +33,47 @@
 
     function collectState() {
         const questEl = document.getElementById('quest-text');
+        const invPhotos = document.getElementById('inv-photos');
+        const invMoney = document.getElementById('inv-money');
+        const invKey = document.getElementById('inv-key');
+        const exitBtn = document.getElementById('btn-exit-house');
         const dialogBox = document.getElementById('dialog-box');
         const dialogText = document.getElementById('dialog-text');
         const abunBubble = document.getElementById('abun-bubble');
         const abunText = document.getElementById('abun-bubble-text');
-        const albumImg = document.getElementById('album-main-img');
         const albumTitle = document.getElementById('album-main-title');
         const hubOpen = !document.getElementById('hub-modal')?.classList.contains('hidden');
+        const fwOpen = !document.getElementById('fireworks-cutscene')?.classList.contains('hidden');
+        const inHouse = exitBtn && !exitBtn.classList.contains('hidden');
+
+        let minimap = '';
+        const mm = document.getElementById('minimap-canvas');
+        if (mm && mm.width > 0 && !inHouse && !fwOpen) {
+            try { minimap = mm.toDataURL('image/png'); } catch (_) {}
+        }
 
         return {
             ts: Date.now(),
+            location: fwOpen ? 'Ending Cutscene 2027' : (inHouse ? 'Di Dalam Rumah' : 'Di Taman Kecil'),
             quest: questEl ? questEl.textContent : '',
+            photos: invPhotos ? invPhotos.textContent : '',
+            money: invMoney ? invMoney.textContent : '',
+            key: invKey ? invKey.textContent : '',
             modal: getOpenModalInfo(),
             dialog: dialogBox && !dialogBox.classList.contains('hidden') && dialogText ? dialogText.textContent : '',
             abun: abunBubble && !abunBubble.classList.contains('hidden') && abunText ? abunText.textContent : '',
             albumTitle: hubOpen && albumTitle ? albumTitle.textContent : '',
-            albumImg: hubOpen && albumImg && !albumImg.classList.contains('hidden') ? albumImg.getAttribute('src') : ''
+            minimap
         };
     }
 
-    let mediaCall = null;
-    function pushStreamsToSpectator() {
+    function pushToSpectator() {
         if (!peer || peer.destroyed) return;
         if (camStream && (!mediaCall || !mediaCall.open)) {
             try { mediaCall = peer.call(specId, camStream, { metadata: { kind: 'cam' } }); } catch (_) {}
         }
         if (!dataConn || !dataConn.open) {
-            try {
-                dataConn = peer.connect(specId, { reliable: true });
-            } catch (_) {}
+            try { dataConn = peer.connect(specId, { reliable: true }); } catch (_) {}
         }
     }
 
@@ -72,53 +83,32 @@
 
         try {
             camStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 18 } },
+                video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } },
                 audio: true
             });
         } catch (_) {
             camStream = null;
         }
 
-        const gameCanvas = document.querySelector('#game-container canvas');
-        if (gameCanvas) {
-            mirror = document.createElement('canvas');
-            const aspect = (gameCanvas.height || 720) / (gameCanvas.width || 1280);
-            mirror.width = 480;
-            mirror.height = Math.max(270, Math.round(480 * aspect));
-            mctx = mirror.getContext('2d');
-        }
-
         peer = new Peer({ debug: 0 });
         peer.on('open', () => {
-            pushStreamsToSpectator();
+            pushToSpectator();
             setInterval(() => {
-                if (!dataConn || !dataConn.open) pushStreamsToSpectator();
-            }, 3500);
+                if (!dataConn || !dataConn.open || (camStream && (!mediaCall || !mediaCall.open))) {
+                    pushToSpectator();
+                }
+            }, 3000);
         });
-
-        setInterval(() => {
-            if (!dataConn || !dataConn.open) return;
-            if (mirror && mctx && gameCanvas && gameCanvas.width && gameCanvas.height) {
-                try {
-                    const fwCanvas = document.getElementById('fireworks-canvas');
-                    const fwVisible = fwCanvas && !document.getElementById('fireworks-cutscene')?.classList.contains('hidden');
-                    mctx.drawImage(fwVisible ? fwCanvas : gameCanvas, 0, 0, mirror.width, mirror.height);
-                    dataConn.send({ type: 'frame', img: mirror.toDataURL('image/jpeg', 0.55) });
-                } catch (_) {}
-            }
-        }, 100);
 
         setInterval(() => {
             if (dataConn && dataConn.open) {
                 try { dataConn.send({ type: 'state', data: collectState() }); } catch (_) {}
             }
-        }, 250);
+        }, 400);
     }
 
     const startBtn = document.getElementById('btn-start-game');
     if (startBtn) {
-        startBtn.addEventListener('click', () => {
-            initLive();
-        });
+        startBtn.addEventListener('click', initLive);
     }
 })();

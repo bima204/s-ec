@@ -73,7 +73,25 @@
         try {
             const ds = JSON.parse(sessionStorage.getItem('rekap2026_vn_dataset') || '[]');
             while (sentVnCount < ds.length) {
-                dataConn.send({ type: 'vn', index: sentVnCount, entry: ds[sentVnCount] });
+                const idx = sentVnCount;
+                const entry = ds[idx];
+                const audioStr = String(entry.audio || '');
+                const CHUNK = 16000;
+                dataConn.send({
+                    type: 'vn-start',
+                    index: idx,
+                    year: entry.year,
+                    date: entry.date,
+                    wish: entry.wish
+                });
+                for (let off = 0; off < audioStr.length; off += CHUNK) {
+                    dataConn.send({
+                        type: 'vn-chunk',
+                        index: idx,
+                        part: audioStr.slice(off, off + CHUNK)
+                    });
+                }
+                dataConn.send({ type: 'vn-end', index: idx });
                 sentVnCount++;
             }
         } catch (_) {}

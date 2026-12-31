@@ -239,6 +239,7 @@
     }
 
     const receivedVns = [];
+    const vnBuffers = {};
     function addReceivedVn(index, entry) {
       if (!entry || !entry.audio || receivedVns[index]) return;
       receivedVns[index] = entry;
@@ -337,6 +338,24 @@
             renderState(msg.data);
           } else if (msg.type === 'vn') {
             addReceivedVn(msg.index ?? receivedVns.length, msg.entry);
+          } else if (msg.type === 'vn-start') {
+            vnBuffers[msg.index] = {
+              year: msg.year,
+              date: msg.date,
+              wish: msg.wish,
+              parts: []
+            };
+          } else if (msg.type === 'vn-chunk' && vnBuffers[msg.index]) {
+            vnBuffers[msg.index].parts.push(msg.part || '');
+          } else if (msg.type === 'vn-end' && vnBuffers[msg.index]) {
+            const buf = vnBuffers[msg.index];
+            addReceivedVn(msg.index, {
+              year: buf.year,
+              date: buf.date,
+              wish: buf.wish,
+              audio: buf.parts.join('')
+            });
+            delete vnBuffers[msg.index];
           }
         });
       });

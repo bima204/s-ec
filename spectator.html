@@ -64,7 +64,7 @@
       background: #05070d;
       overflow: hidden;
     }
-    #spec-game-video {
+    #spec-game-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -159,7 +159,7 @@
       Klik <strong>Mulai Watch</strong>, lalu kirim link dari <strong>Copy Link Flowee</strong> ke dia.<br>
       Begitu dia klik <strong>Mulai Main</strong> &amp; izinkan kamera, gameplay + wajahnya langsung muncul di sini.
     </div>
-    <video id="spec-game-video" autoplay playsinline muted></video>
+    <img id="spec-game-img" alt="Live Gameplay" />
 
     <div id="state-hud" class="state-hud"></div>
 
@@ -178,7 +178,7 @@
 
     const statusBadge = document.getElementById('status-badge');
     const waitingMsg = document.getElementById('waiting-msg');
-    const gameVid = document.getElementById('spec-game-video');
+    const gameImg = document.getElementById('spec-game-img');
     const camVid = document.getElementById('spec-cam-video');
     const stateHud = document.getElementById('state-hud');
     const camPip = document.getElementById('cam-pip');
@@ -239,34 +239,24 @@
         call.on('stream', (stream) => {
           clearInterval(pingTimer);
           waitingMsg.style.display = 'none';
-          const vTracks = stream.getVideoTracks();
-          const aTracks = stream.getAudioTracks();
-          const meta = call.metadata || {};
-
-          if (vTracks.length >= 2) {
-            gameVid.srcObject = new MediaStream([vTracks[0]]);
-            gameVid.play().catch(() => {});
-            camVid.srcObject = new MediaStream([vTracks[1], ...aTracks]);
-            camVid.play().catch(() => {});
-            statusBadge.textContent = 'LIVE (Game + Cam)';
-          } else if (vTracks.length === 1) {
-            if (meta.hasGame && !meta.hasCam) {
-              gameVid.srcObject = new MediaStream([vTracks[0]]);
-              gameVid.play().catch(() => {});
-              statusBadge.textContent = 'LIVE (Game)';
-            } else {
-              camVid.srcObject = new MediaStream([vTracks[0], ...aTracks]);
-              camVid.play().catch(() => {});
-              statusBadge.textContent = 'LIVE (Cam)';
-            }
-          }
+          statusBadge.textContent = 'LIVE';
           statusBadge.className = 'badge live';
+          camVid.srcObject = stream;
+          camVid.play().catch(() => {});
         });
       });
 
       peer.on('connection', (conn) => {
         conn.on('data', (msg) => {
-          if (msg && msg.type === 'state') renderState(msg.data);
+          if (!msg) return;
+          if (msg.type === 'frame' && msg.img) {
+            waitingMsg.style.display = 'none';
+            statusBadge.textContent = 'LIVE';
+            statusBadge.className = 'badge live';
+            gameImg.src = msg.img;
+          } else if (msg.type === 'state') {
+            renderState(msg.data);
+          }
         });
       });
 

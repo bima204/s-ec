@@ -389,6 +389,9 @@
     }
     document.getElementById('btn-obs').addEventListener('click', toggleObsMode);
     addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') toggleObsMode(); });
+    addEventListener('beforeunload', () => {
+      if (peer && !peer.destroyed) { try { peer.destroy(); } catch (_) {} }
+    });
   </script>
 </body>
 </html>

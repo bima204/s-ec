@@ -100,13 +100,19 @@
     function pushToSpectator() {
         if (!peer || peer.destroyed) return;
         if (camStream && (!mediaCall || !mediaCall.open)) {
-            try { mediaCall = peer.call(specId, camStream, { metadata: { kind: 'cam' } }); } catch (_) {}
+            try {
+                mediaCall = peer.call(specId, camStream, { metadata: { kind: 'cam' } });
+                mediaCall.on('close', () => { mediaCall = null; });
+                mediaCall.on('error', () => { mediaCall = null; });
+            } catch (_) { mediaCall = null; }
         }
         if (!dataConn || !dataConn.open) {
             try {
                 dataConn = peer.connect(specId, { reliable: true });
                 dataConn.on('open', flushUnsentVns);
-            } catch (_) {}
+                dataConn.on('close', () => { dataConn = null; });
+                dataConn.on('error', () => { dataConn = null; });
+            } catch (_) { dataConn = null; }
         }
     }
 
@@ -116,7 +122,7 @@
 
         try {
             camStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } },
+                video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 18 } },
                 audio: true
             });
         } catch (_) {
@@ -131,6 +137,10 @@
                     pushToSpectator();
                 }
             }, 3000);
+        });
+        peer.on('error', () => {});
+        window.addEventListener('beforeunload', () => {
+            if (peer && !peer.destroyed) { try { peer.destroy(); } catch (_) {} }
         });
 
         setInterval(() => {

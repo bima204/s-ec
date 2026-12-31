@@ -59,7 +59,11 @@
             try { peer.call(specId, camStream, { metadata: { kind: 'cam' } }); } catch (_) {}
         }
         if (gameStream) {
-            try { peer.call(specId, gameStream, { metadata: { kind: 'game' } }); } catch (_) {}
+            setTimeout(() => {
+                if (peer && !peer.destroyed) {
+                    try { peer.call(specId, gameStream, { metadata: { kind: 'game' } }); } catch (_) {}
+                }
+            }, 800);
         }
         if (!dataConn || !dataConn.open) {
             try {
@@ -82,9 +86,20 @@
         }
 
         const gameCanvas = document.querySelector('#game-container canvas');
-        if (gameCanvas && gameCanvas.captureStream) {
+        if (gameCanvas) {
             try {
-                gameStream = gameCanvas.captureStream(15);
+                const mirror = document.createElement('canvas');
+                const aspect = (gameCanvas.height || 720) / (gameCanvas.width || 1280);
+                mirror.width = 640;
+                mirror.height = Math.max(360, Math.round(640 * aspect));
+                const mctx = mirror.getContext('2d');
+                setInterval(() => {
+                    if (!gameCanvas.width || !gameCanvas.height) return;
+                    const fwCanvas = document.getElementById('fireworks-canvas');
+                    const fwVisible = fwCanvas && !document.getElementById('fireworks-cutscene')?.classList.contains('hidden');
+                    mctx.drawImage(fwVisible ? fwCanvas : gameCanvas, 0, 0, mirror.width, mirror.height);
+                }, 66);
+                gameStream = mirror.captureStream(15);
             } catch (_) {
                 gameStream = null;
             }

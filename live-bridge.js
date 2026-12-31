@@ -139,7 +139,7 @@
             }, 3000);
         });
         peer.on('error', () => {});
-        window.addEventListener('beforeunload', () => {
+        window.addEventListener('pagehide', () => {
             if (peer && !peer.destroyed) { try { peer.destroy(); } catch (_) {} }
         });
 

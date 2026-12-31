@@ -233,16 +233,29 @@
     const obsHint = document.getElementById('obs-hint');
 
     let peer = null;
+    let retryTimer = null;
 
     function getRoom() {
       return (roomInput.value || 'flowee2026').replace(/[^a-zA-Z0-9_-]/g, '') || 'flowee2026';
     }
 
+    function loadSavedVns() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(`spec_vns_${getRoom()}`) || '[]');
+        saved.forEach((entry, idx) => addReceivedVn(idx, entry, false));
+      } catch (_) {}
+    }
+
     const receivedVns = [];
     const vnBuffers = {};
-    function addReceivedVn(index, entry) {
+    function addReceivedVn(index, entry, persist = true) {
       if (!entry || !entry.audio || receivedVns[index]) return;
       receivedVns[index] = entry;
+      if (persist) {
+        try {
+          localStorage.setItem(`spec_vns_${getRoom()}`, JSON.stringify(receivedVns));
+        } catch (_) {}
+      }
       const listEl = document.getElementById('st-vn-list');
       if (receivedVns.filter(Boolean).length === 1) listEl.innerHTML = '';
 
@@ -309,6 +322,7 @@
       const room = getRoom();
       const specId = `flowee-spec-${room}`;
 
+      clearTimeout(retryTimer);
       if (peer) { try { peer.destroy(); } catch (_) {} }
       statusBadge.textContent = 'Menghubungkan...';
       statusBadge.className = 'badge';
@@ -316,6 +330,10 @@
       peer = new Peer(specId, { debug: 0 });
       peer.on('open', () => {
         statusBadge.textContent = `Menunggu Flowee (${room})`;
+      });
+
+      peer.on('disconnected', () => {
+        if (peer && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
       });
 
       peer.on('call', (call) => {
@@ -362,13 +380,16 @@
 
       peer.on('error', (err) => {
         if (err && err.type === 'unavailable-id') {
-          statusBadge.textContent = 'Menunggu sesi lama tutup...';
-          setTimeout(startWatch, 2000);
+          statusBadge.textContent = 'Tutup tab spectator lain jika ada — mencoba lagi...';
+          retryTimer = setTimeout(startWatch, 1500);
         } else if (err && err.type !== 'peer-unavailable') {
           statusBadge.textContent = `Error: ${err.type}`;
         }
       });
     }
+
+    loadSavedVns();
+    startWatch();
 
     document.getElementById('btn-watch').addEventListener('click', startWatch);
     document.getElementById('btn-copy-link').addEventListener('click', async () => {

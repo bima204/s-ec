@@ -1655,15 +1655,17 @@ function renderAlbum(selectedIndex = 0) {
         btn26.classList.toggle('active-year', !is2025);
     }
 
-    const isFull2026 = hasKey2026 || (window.CUSTOM_CAPTIONS && Array.isArray(window.CUSTOM_CAPTIONS.album));
-    const list = is2025 ? ALBUM_2025_PHOTOS : (isFull2026 ? ALBUM_2026_FULL : PHOTO_QUEST_ITEMS);
+    const is2026Unlocked = completed2026Mission;
+    const list = is2025 ? ALBUM_2025_PHOTOS : (is2026Unlocked ? ALBUM_2026_FULL : PHOTO_QUEST_ITEMS);
     const item = list[selectedIndex] || list[0];
-    const unlocked = is2025 || isFull2026 || collectedPhotoIds.has(item.id);
+    const unlocked = is2025 || is2026Unlocked;
     const mainImg = document.getElementById('album-main-img');
     const fallback = document.getElementById('album-fallback');
 
-    document.getElementById('album-main-title').textContent = unlocked ? item.title : `Foto #${item.id} (Belum Ditemukan)`;
-    document.getElementById('album-main-caption').textContent = unlocked ? item.caption : 'Cari foto yang bersinar di taman dulu ya!';
+    document.getElementById('album-main-title').textContent = unlocked ? item.title : 'Album 2026 Terkunci 🔒';
+    document.getElementById('album-main-caption').textContent = unlocked
+        ? item.caption
+        : 'Selesaikan semua misi di taman dan masuk ke Rumah 2026 dulu ya, Sayang! (Album 2025 tetap bisa dibuka kok)';
 
     if (!unlocked) {
         mainImg.classList.add('hidden');
@@ -1683,7 +1685,7 @@ function renderAlbum(selectedIndex = 0) {
     const thumbs = document.getElementById('album-thumbs');
     thumbs.innerHTML = '';
     list.forEach((p, idx) => {
-        const isGot = is2025 || isFull2026 || collectedPhotoIds.has(p.id);
+        const isGot = is2025 || is2026Unlocked;
         const btn = document.createElement('button');
         btn.className = `album-thumb-btn ${idx === selectedIndex ? 'active' : ''}`;
         if (isGot) {
@@ -1723,8 +1725,26 @@ function renderVnDataset() {
 
 function openHubModal(defaultTab = 'album') {
     isModalOpen = true;
-    selectedAlbumYear = (currentScene === 'interior' && activeHouseYear === 2025) ? 2025 : 2026;
+    selectedAlbumYear = (currentScene === 'interior' && activeHouseYear === 2025) || !completed2026Mission ? 2025 : 2026;
     document.getElementById('hub-letter-copy').textContent = document.getElementById('main-letter-text').textContent;
+
+    const endRow = document.getElementById('ending-2026-row');
+    const endTitle = document.getElementById('ending-2026-title');
+    const endDesc = document.getElementById('ending-2026-desc');
+    const endBtn = document.getElementById('btn-play-ending-from-hub');
+    if (endRow && endTitle && endDesc && endBtn) {
+        endRow.classList.toggle('unlocked', completed2026Mission);
+        endRow.classList.toggle('locked', !completed2026Mission);
+        endTitle.innerHTML = completed2026Mission
+            ? '&#127878; Credit Scene Akhir (2026 &rarr; 2027)'
+            : '&#128274; Credit Scene Akhir (2026 &rarr; 2027)';
+        endDesc.textContent = completed2026Mission
+            ? 'Abun & Flowee menonton kembang api bunga di bawah bulan dan bintang.'
+            : 'Selesaikan misi di Rumah 2026 dulu untuk membuka Ending Scene.';
+        endBtn.disabled = !completed2026Mission;
+        endBtn.innerHTML = completed2026Mission ? 'Putar Scene &rarr;' : 'Terkunci &#128274;';
+    }
+
     renderAlbum(0);
     renderVnDataset();
     document.querySelectorAll('.hub-tile').forEach(t => {
@@ -2758,6 +2778,7 @@ document.getElementById('btn-album-2026').addEventListener('click', () => {
 });
 
 document.getElementById('btn-play-ending-from-hub').addEventListener('click', () => {
+    if (!completed2026Mission) return;
     document.getElementById('hub-modal').classList.add('hidden');
     startFireworksCutscene();
 });

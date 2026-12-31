@@ -140,6 +140,7 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
                 <button id="btn-play-abun-voice" class="win-btn small">&#128266; Suara Abun</button>
                 <button id="btn-to-wish" class="win-btn primary">Kue Ultah &#127874;</button>
                 <button id="btn-to-video" class="win-btn small">Tonton Video &#127909;</button>
+                <button id="btn-open-bouquet" class="win-btn small">&#128144; Hadiah Buket</button>
                 <a id="btn-open-year-web" href="https://flowee2026.vercel.app/" target="_blank" rel="noopener noreferrer" class="win-btn small" style="text-decoration:none;display:inline-block;">Buka Website 2026 &#127760;</a>
             </div>
         </div>
@@ -239,6 +240,10 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
                 <button class="hub-tile" data-tab="ending">
                     <span class="tile-icon">&#127878;</span>
                     <span class="tile-name">Ending</span>
+                </button>
+                <button id="btn-hub-bouquet" class="hub-tile" type="button">
+                    <span class="tile-icon">&#128144;</span>
+                    <span class="tile-name">Buket</span>
                 </button>
             </div>
 
@@ -409,6 +414,18 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
         </div>
     </div>
 
+    <!-- HADIAH BUKET BUNGA 3D MODAL -->
+    <div id="bouquet-modal" class="modal-backdrop hidden">
+        <div class="win-card bouquet-card dark-star-card">
+            <button id="btn-close-bouquet-x" class="win-close">&times;</button>
+            <div class="win-subtitle-tag">HADIAH SPESIAL UNTUK FLOWEE</div>
+            <h2 class="win-heading">Buket Aster 3D &#128144;</h2>
+            <div id="bouquet-stage" class="bouquet-stage"></div>
+            <p class="bouquet-hint">Ketuk buketnya untuk mengulang animasi mekar dari awal, Sayang.</p>
+            <button id="btn-close-bouquet" class="win-btn primary full-btn">Tutup Buket</button>
+        </div>
+    </div>
+
     <!-- NIGHT FIREWORKS CUTSCENE (MOVIE ENDING CREDITS: 2026 -> 2027) -->
     <div id="fireworks-cutscene" class="fireworks-overlay hidden">
         <main class="fireworks-stage">
@@ -432,6 +449,7 @@ Sekarang, tiup lilin kue ultah dulu yuk, lalu tonton video rekapnya!</p>
 
     <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <script src="captions.js"></script>
+    <script src="bunga.js"></script>
     <script src="game.js"></script>
 </body>
 </html>

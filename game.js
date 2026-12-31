@@ -2762,6 +2762,40 @@ document.getElementById('btn-play-ending-from-hub').addEventListener('click', ()
     startFireworksCutscene();
 });
 
+function openBouquetModal() {
+    isModalOpen = true;
+    const modal = document.getElementById('bouquet-modal');
+    const stage = document.getElementById('bouquet-stage');
+    if (modal && stage) {
+        modal.classList.remove('hidden');
+        if (window.BungaBouquet) window.BungaBouquet.mount(stage);
+    }
+}
+
+function closeBouquetModal() {
+    const modal = document.getElementById('bouquet-modal');
+    if (window.BungaBouquet) window.BungaBouquet.unmount();
+    if (modal) modal.classList.add('hidden');
+    isModalOpen = !document.getElementById('letter-modal').classList.contains('hidden');
+}
+
+const btnOpenBouquet = document.getElementById('btn-open-bouquet');
+if (btnOpenBouquet) btnOpenBouquet.addEventListener('click', openBouquetModal);
+
+const btnHubBouquet = document.getElementById('btn-hub-bouquet');
+if (btnHubBouquet) {
+    btnHubBouquet.addEventListener('click', () => {
+        document.getElementById('hub-modal').classList.add('hidden');
+        openBouquetModal();
+    });
+}
+
+const btnCloseBouquet = document.getElementById('btn-close-bouquet');
+if (btnCloseBouquet) btnCloseBouquet.addEventListener('click', closeBouquetModal);
+
+const btnCloseBouquetX = document.getElementById('btn-close-bouquet-x');
+if (btnCloseBouquetX) btnCloseBouquetX.addEventListener('click', closeBouquetModal);
+
 document.getElementById('btn-close-cutscene').addEventListener('click', () => {
     const overlay = document.getElementById('fireworks-cutscene');
     overlay.style.opacity = '0';

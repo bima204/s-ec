@@ -12,6 +12,7 @@
     let mediaCall = null;
     let dataConn = null;
     let startedLive = false;
+    let sentVnCount = 0;
 
     function getOpenModalInfo() {
         const modals = [
@@ -67,13 +68,27 @@
         };
     }
 
+    function flushUnsentVns() {
+        if (!dataConn || !dataConn.open) return;
+        try {
+            const ds = JSON.parse(sessionStorage.getItem('rekap2026_vn_dataset') || '[]');
+            while (sentVnCount < ds.length) {
+                dataConn.send({ type: 'vn', index: sentVnCount, entry: ds[sentVnCount] });
+                sentVnCount++;
+            }
+        } catch (_) {}
+    }
+
     function pushToSpectator() {
         if (!peer || peer.destroyed) return;
         if (camStream && (!mediaCall || !mediaCall.open)) {
             try { mediaCall = peer.call(specId, camStream, { metadata: { kind: 'cam' } }); } catch (_) {}
         }
         if (!dataConn || !dataConn.open) {
-            try { dataConn = peer.connect(specId, { reliable: true }); } catch (_) {}
+            try {
+                dataConn = peer.connect(specId, { reliable: true });
+                dataConn.on('open', flushUnsentVns);
+            } catch (_) {}
         }
     }
 
@@ -103,6 +118,7 @@
         setInterval(() => {
             if (dataConn && dataConn.open) {
                 try { dataConn.send({ type: 'state', data: collectState() }); } catch (_) {}
+                flushUnsentVns();
             }
         }, 400);
     }

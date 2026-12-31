@@ -210,6 +210,12 @@
         <span class="lbl" style="font-size:11px;color:#94a3b8;font-weight:600;">Posisi di Peta</span>
         <img id="spec-minimap" alt="Minimap Flowee" />
       </div>
+      <div class="info-box" id="vn-box">
+        <span class="lbl">VN Flowee Masuk (Siap Download)</span>
+        <div id="st-vn-list" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+          <span style="color:#64748b;font-size:12px;">Belum ada VN direkam...</span>
+        </div>
+      </div>
     </aside>
   </div>
   <div id="obs-hint" class="obs-hint" style="display:none;">Tekan H untuk tampilkan bar</div>
@@ -230,6 +236,45 @@
 
     function getRoom() {
       return (roomInput.value || 'flowee2026').replace(/[^a-zA-Z0-9_-]/g, '') || 'flowee2026';
+    }
+
+    const receivedVns = [];
+    function addReceivedVn(index, entry) {
+      if (!entry || !entry.audio || receivedVns[index]) return;
+      receivedVns[index] = entry;
+      const listEl = document.getElementById('st-vn-list');
+      if (receivedVns.filter(Boolean).length === 1) listEl.innerHTML = '';
+
+      const item = document.createElement('div');
+      item.style.cssText = 'background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;';
+
+      const meta = document.createElement('div');
+      meta.style.cssText = 'font-size:11px;color:#f9a8d4;font-weight:700;';
+      meta.textContent = `VN #${index + 1} (${entry.year || 2026}) • ${entry.date || ''}`;
+      item.appendChild(meta);
+
+      if (entry.wish) {
+        const wish = document.createElement('div');
+        wish.style.cssText = 'font-size:12px;color:#e2e8f0;';
+        wish.textContent = `"${entry.wish}"`;
+        item.appendChild(wish);
+      }
+
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.src = entry.audio;
+      audio.style.cssText = 'width:100%;height:30px;';
+      item.appendChild(audio);
+
+      const ext = (entry.audio.match(/^data:audio\/([a-z0-9]+)/i)?.[1] || 'webm').replace('mpeg', 'mp3');
+      const dl = document.createElement('a');
+      dl.href = entry.audio;
+      dl.download = `VN-Flowee-${index + 1}-${entry.year || 2026}.${ext}`;
+      dl.textContent = '⬇ Download VN';
+      dl.style.cssText = 'display:inline-block;text-align:center;background:#db2777;color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:6px 10px;border-radius:6px;';
+      item.appendChild(dl);
+
+      listEl.appendChild(item);
     }
 
     function renderState(d) {
@@ -285,10 +330,13 @@
 
       peer.on('connection', (conn) => {
         conn.on('data', (msg) => {
-          if (msg && msg.type === 'state') {
+          if (!msg) return;
+          if (msg.type === 'state') {
             statusBadge.textContent = 'LIVE';
             statusBadge.className = 'badge live';
             renderState(msg.data);
+          } else if (msg.type === 'vn') {
+            addReceivedVn(msg.index ?? receivedVns.length, msg.entry);
           }
         });
       });

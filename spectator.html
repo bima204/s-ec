@@ -239,16 +239,28 @@
         call.on('stream', (stream) => {
           clearInterval(pingTimer);
           waitingMsg.style.display = 'none';
-          statusBadge.textContent = 'LIVE';
-          statusBadge.className = 'badge live';
-          const kind = call.metadata && call.metadata.kind;
-          if (kind === 'cam') {
-            camVid.srcObject = stream;
-            camVid.play().catch(() => {});
-          } else {
-            gameVid.srcObject = stream;
+          const vTracks = stream.getVideoTracks();
+          const aTracks = stream.getAudioTracks();
+          const meta = call.metadata || {};
+
+          if (vTracks.length >= 2) {
+            gameVid.srcObject = new MediaStream([vTracks[0]]);
             gameVid.play().catch(() => {});
+            camVid.srcObject = new MediaStream([vTracks[1], ...aTracks]);
+            camVid.play().catch(() => {});
+            statusBadge.textContent = 'LIVE (Game + Cam)';
+          } else if (vTracks.length === 1) {
+            if (meta.hasGame && !meta.hasCam) {
+              gameVid.srcObject = new MediaStream([vTracks[0]]);
+              gameVid.play().catch(() => {});
+              statusBadge.textContent = 'LIVE (Game)';
+            } else {
+              camVid.srcObject = new MediaStream([vTracks[0], ...aTracks]);
+              camVid.play().catch(() => {});
+              statusBadge.textContent = 'LIVE (Cam)';
+            }
           }
+          statusBadge.className = 'badge live';
         });
       });
 

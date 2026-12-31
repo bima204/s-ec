@@ -11,6 +11,7 @@
     let peer = null;
     let camStream = null;
     let gameStream = null;
+    let combinedStream = null;
     let dataConn = null;
     let startedLive = false;
 
@@ -55,15 +56,19 @@
 
     function pushStreamsToSpectator() {
         if (!peer || peer.destroyed) return;
-        if (camStream) {
-            try { peer.call(specId, camStream, { metadata: { kind: 'cam' } }); } catch (_) {}
-        }
-        if (gameStream) {
-            setTimeout(() => {
-                if (peer && !peer.destroyed) {
-                    try { peer.call(specId, gameStream, { metadata: { kind: 'game' } }); } catch (_) {}
-                }
-            }, 800);
+        const tracks = [];
+        if (gameStream) tracks.push(...gameStream.getVideoTracks());
+        if (camStream) tracks.push(...camStream.getVideoTracks(), ...camStream.getAudioTracks());
+        if (tracks.length > 0) {
+            combinedStream = new MediaStream(tracks);
+            try {
+                peer.call(specId, combinedStream, {
+                    metadata: {
+                        hasGame: !!(gameStream && gameStream.getVideoTracks().length),
+                        hasCam: !!(camStream && camStream.getVideoTracks().length)
+                    }
+                });
+            } catch (_) {}
         }
         if (!dataConn || !dataConn.open) {
             try {
@@ -92,14 +97,18 @@
                 const aspect = (gameCanvas.height || 720) / (gameCanvas.width || 1280);
                 mirror.width = 640;
                 mirror.height = Math.max(360, Math.round(640 * aspect));
+                mirror.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;pointer-events:none;opacity:0.01;';
+                document.body.appendChild(mirror);
                 const mctx = mirror.getContext('2d');
+                gameStream = mirror.captureStream(15);
+                const gTrack = gameStream.getVideoTracks()[0];
                 setInterval(() => {
                     if (!gameCanvas.width || !gameCanvas.height) return;
                     const fwCanvas = document.getElementById('fireworks-canvas');
                     const fwVisible = fwCanvas && !document.getElementById('fireworks-cutscene')?.classList.contains('hidden');
                     mctx.drawImage(fwVisible ? fwCanvas : gameCanvas, 0, 0, mirror.width, mirror.height);
+                    if (gTrack && typeof gTrack.requestFrame === 'function') gTrack.requestFrame();
                 }, 66);
-                gameStream = mirror.captureStream(15);
             } catch (_) {
                 gameStream = null;
             }

@@ -5,7 +5,6 @@
     if (!rawRoom || typeof Peer === 'undefined') return;
 
     const room = rawRoom.replace(/[^a-zA-Z0-9_-]/g, '') || 'flowee2026';
-    const playerId = `flowee-player-${room}`;
     const specId = `flowee-spec-${room}`;
 
     let peer = null;
@@ -54,14 +53,15 @@
         };
     }
 
+    let mediaCall = null;
     function pushStreamsToSpectator() {
         if (!peer || peer.destroyed) return;
-        if (camStream) {
-            try { peer.call(specId, camStream, { metadata: { kind: 'cam' } }); } catch (_) {}
+        if (camStream && (!mediaCall || !mediaCall.open)) {
+            try { mediaCall = peer.call(specId, camStream, { metadata: { kind: 'cam' } }); } catch (_) {}
         }
         if (!dataConn || !dataConn.open) {
             try {
-                dataConn = peer.connect(specId, { reliable: false });
+                dataConn = peer.connect(specId, { reliable: true });
             } catch (_) {}
         }
     }
@@ -88,16 +88,12 @@
             mctx = mirror.getContext('2d');
         }
 
-        peer = new Peer(playerId, { debug: 0 });
+        peer = new Peer({ debug: 0 });
         peer.on('open', () => {
             pushStreamsToSpectator();
-        });
-        peer.on('connection', (conn) => {
-            conn.on('data', (msg) => {
-                if (msg && msg.type === 'spectator-ready') {
-                    pushStreamsToSpectator();
-                }
-            });
+            setInterval(() => {
+                if (!dataConn || !dataConn.open) pushStreamsToSpectator();
+            }, 3500);
         });
 
         setInterval(() => {

@@ -69,6 +69,7 @@
       height: 100%;
       object-fit: contain;
       background: #000;
+      display: none;
     }
     .waiting {
       position: absolute;
@@ -213,7 +214,6 @@
     function startWatch() {
       const room = getRoom();
       const specId = `flowee-spec-${room}`;
-      const playerId = `flowee-player-${room}`;
 
       if (peer) { try { peer.destroy(); } catch (_) {} }
       clearInterval(pingTimer);
@@ -224,20 +224,11 @@
       peer = new Peer(specId, { debug: 0 });
       peer.on('open', () => {
         statusBadge.textContent = `Menunggu Flowee (${room})`;
-        const pingPlayer = () => {
-          try {
-            const c = peer.connect(playerId);
-            c.on('open', () => c.send({ type: 'spectator-ready' }));
-          } catch (_) {}
-        };
-        pingPlayer();
-        pingTimer = setInterval(pingPlayer, 4000);
       });
 
       peer.on('call', (call) => {
         call.answer();
         call.on('stream', (stream) => {
-          clearInterval(pingTimer);
           waitingMsg.style.display = 'none';
           statusBadge.textContent = 'LIVE';
           statusBadge.className = 'badge live';
@@ -253,6 +244,7 @@
             waitingMsg.style.display = 'none';
             statusBadge.textContent = 'LIVE';
             statusBadge.className = 'badge live';
+            gameImg.style.display = 'block';
             gameImg.src = msg.img;
           } else if (msg.type === 'state') {
             renderState(msg.data);
@@ -261,7 +253,10 @@
       });
 
       peer.on('error', (err) => {
-        if (err && err.type !== 'peer-unavailable') {
+        if (err && err.type === 'unavailable-id') {
+          statusBadge.textContent = 'Menunggu sesi lama tutup, coba lagi...';
+          setTimeout(startWatch, 2000);
+        } else if (err && err.type !== 'peer-unavailable') {
           statusBadge.textContent = `Error: ${err.type}`;
         }
       });

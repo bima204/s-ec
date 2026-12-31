@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectator Live — Rekap 2026 (OBS Ready)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090d16;
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      z-index: 20;
+    }
+    .topbar.obs-hidden { display: none; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    .badge.live { background: #7f1d1d; color: #fecaca; }
+    input {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      width: 150px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.sec { background: #334155; }
+    button.pink { background: #db2777; }
+    .stage {
+      position: relative;
+      flex: 1;
+      display: grid;
+      place-items: center;
+      background: #05070d;
+      overflow: hidden;
+    }
+    #spec-game-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .waiting {
+      position: absolute;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1.6;
+      pointer-events: none;
+    }
+    .cam-pip {
+      position: absolute;
+      width: clamp(190px, 23vw, 340px);
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid #f472b6;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+      background: #0f172a;
+      z-index: 10;
+    }
+    .cam-pip.br { right: 18px; bottom: 18px; }
+    .cam-pip.bl { left: 18px; bottom: 18px; }
+    .cam-pip.tr { right: 18px; top: 18px; }
+    .cam-pip.tl { left: 18px; top: 18px; }
+    #spec-cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .cam-label {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fbcfe8;
+    }
+    .state-hud {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      max-width: min(460px, 60vw);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 9;
+    }
+    .pill {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #f8fafc;
+      backdrop-filter: blur(6px);
+    }
+    .pill strong { color: #f9a8d4; }
+    .obs-hint {
+      position: fixed;
+      right: 14px;
+      top: 14px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      pointer-events: none;
+      z-index: 15;
+    }
+  </style>
+</head>
+<body>
+  <div id="topbar" class="topbar">
+    <span id="status-badge" class="badge">Siap</span>
+    <input id="room-input" type="text" placeholder="Kode Room" />
+    <button id="btn-watch">Mulai Watch</button>
+    <button id="btn-copy-link" class="pink">Copy Link Flowee</button>
+    <button id="btn-unmute" class="sec">Aktifkan Suara</button>
+    <button id="btn-corner" class="sec">Posisi Cam: Kanan Bawah</button>
+    <button id="btn-obs" class="sec">Mode OBS (Tekan H)</button>
+  </div>
+
+  <div class="stage">
+    <div id="waiting-msg" class="waiting">
+      Klik <strong>Mulai Watch</strong>, lalu kirim link dari <strong>Copy Link Flowee</strong> ke dia.<br>
+      Begitu dia klik <strong>Mulai Main</strong> &amp; izinkan kamera, gameplay + wajahnya langsung muncul di sini.
+    </div>
+    <video id="spec-game-video" autoplay playsinline muted></video>
+
+    <div id="state-hud" class="state-hud"></div>
+
+    <div id="cam-pip" class="cam-pip br">
+      <video id="spec-cam-video" autoplay playsinline muted></video>
+      <div class="cam-label">Flowee Cam</div>
+    </div>
+    <div id="obs-hint" class="obs-hint" style="display:none;">Tekan H untuk tampilkan bar</div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const roomInput = document.getElementById('room-input');
+    roomInput.value = (params.get('live') || 'flowee2026').replace(/[^a-zA-Z0-9_-]/g, '') || 'flowee2026';
+
+    const statusBadge = document.getElementById('status-badge');
+    const waitingMsg = document.getElementById('waiting-msg');
+    const gameVid = document.getElementById('spec-game-video');
+    const camVid = document.getElementById('spec-cam-video');
+    const stateHud = document.getElementById('state-hud');
+    const camPip = document.getElementById('cam-pip');
+    const topbar = document.getElementById('topbar');
+    const obsHint = document.getElementById('obs-hint');
+
+    let peer = null;
+    let pingTimer = null;
+    const corners = [
+      ['br', 'Kanan Bawah'],
+      ['bl', 'Kiri Bawah'],
+      ['tr', 'Kanan Atas'],
+      ['tl', 'Kiri Atas']
+    ];
+    let cornerIdx = 0;
+
+    function getRoom() {
+      return (roomInput.value || 'flowee2026').replace(/[^a-zA-Z0-9_-]/g, '') || 'flowee2026';
+    }
+
+    function renderState(d) {
+      if (!d) return;
+      const lines = [];
+      if (d.quest) lines.push(`<div class="pill"><strong>Misi:</strong> ${d.quest}</div>`);
+      if (d.modal) lines.push(`<div class="pill"><strong>Sedang Buka:</strong> ${d.modal}</div>`);
+      if (d.albumTitle) lines.push(`<div class="pill"><strong>Album:</strong> ${d.albumTitle}</div>`);
+      if (d.dialog) lines.push(`<div class="pill"><strong>Dialog:</strong> ${d.dialog}</div>`);
+      if (d.abun) lines.push(`<div class="pill"><strong>Suara Abun:</strong> ${d.abun}</div>`);
+      stateHud.innerHTML = lines.join('');
+    }
+
+    function startWatch() {
+      const room = getRoom();
+      const specId = `flowee-spec-${room}`;
+      const playerId = `flowee-player-${room}`;
+
+      if (peer) { try { peer.destroy(); } catch (_) {} }
+      clearInterval(pingTimer);
+
+      statusBadge.textContent = 'Menghubungkan...';
+      statusBadge.className = 'badge';
+
+      peer = new Peer(specId, { debug: 0 });
+      peer.on('open', () => {
+        statusBadge.textContent = `Menunggu Flowee (${room})`;
+        const pingPlayer = () => {
+          try {
+            const c = peer.connect(playerId);
+            c.on('open', () => c.send({ type: 'spectator-ready' }));
+          } catch (_) {}
+        };
+        pingPlayer();
+        pingTimer = setInterval(pingPlayer, 4000);
+      });
+
+      peer.on('call', (call) => {
+        call.answer();
+        call.on('stream', (stream) => {
+          clearInterval(pingTimer);
+          waitingMsg.style.display = 'none';
+          statusBadge.textContent = 'LIVE';
+          statusBadge.className = 'badge live';
+          const kind = call.metadata && call.metadata.kind;
+          if (kind === 'cam') {
+            camVid.srcObject = stream;
+            camVid.play().catch(() => {});
+          } else {
+            gameVid.srcObject = stream;
+            gameVid.play().catch(() => {});
+          }
+        });
+      });
+
+      peer.on('connection', (conn) => {
+        conn.on('data', (msg) => {
+          if (msg && msg.type === 'state') renderState(msg.data);
+        });
+      });
+
+      peer.on('error', (err) => {
+        if (err && err.type !== 'peer-unavailable') {
+          statusBadge.textContent = `Error: ${err.type}`;
+        }
+      });
+    }
+
+    document.getElementById('btn-watch').addEventListener('click', startWatch);
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      const url = new URL('index.html', location.href);
+      url.searchParams.set('live', getRoom());
+      await navigator.clipboard.writeText(url.toString());
+      const btn = document.getElementById('btn-copy-link');
+      btn.textContent = 'Link Tersalin!';
+      setTimeout(() => { btn.textContent = 'Copy Link Flowee'; }, 1800);
+    });
+    document.getElementById('btn-unmute').addEventListener('click', () => {
+      camVid.muted = !camVid.muted;
+      document.getElementById('btn-unmute').textContent = camVid.muted ? 'Aktifkan Suara' : 'Bisukan Suara';
+    });
+    document.getElementById('btn-corner').addEventListener('click', () => {
+      cornerIdx = (cornerIdx + 1) % corners.length;
+      const [cls, label] = corners[cornerIdx];
+      camPip.className = `cam-pip ${cls}`;
+      document.getElementById('btn-corner').textContent = `Posisi Cam: ${label}`;
+    });
+    function toggleObsMode() {
+      const hidden = topbar.classList.toggle('obs-hidden');
+      obsHint.style.display = hidden ? 'block' : 'none';
+    }
+    document.getElementById('btn-obs').addEventListener('click', toggleObsMode);
+    addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') toggleObsMode(); });
+  </script>
+</body>
+</html>
